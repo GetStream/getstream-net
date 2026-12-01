@@ -3455,6 +3455,8 @@ namespace GetStream.Models
         public double? RetentionAtMidpoint { get; set; }
         [JsonPropertyName("shape")]
         public string? Shape { get; set; }
+        [JsonPropertyName("concurrency_max_by_5min")]
+        public ConcurrencyBuckets? ConcurrencyMaxBy5min { get; set; }
     }
 
     [JsonConverter(typeof(AudioDefaultDevice.Converter))]
@@ -3549,6 +3551,15 @@ namespace GetStream.Models
         public bool SpeakerDefaultOn { get; set; }
         [JsonPropertyName("noise_cancellation")]
         public NoiseCancellationSettings? NoiseCancellation { get; set; }
+    }
+
+    public class AutoTranslationConfig
+    {
+        /// <summary>
+        /// How auto translation picks target languages from the languages of the channel's members
+        /// </summary>
+        [JsonPropertyName("detect_member_languages")]
+        public DetectMemberLanguagesConfig? DetectMemberLanguages { get; set; }
     }
 
     public class AutomodDetailsResponse
@@ -7322,6 +7333,11 @@ namespace GetStream.Models
         [JsonPropertyName("mark_types")]
         public List<string> MarkTypes { get; set; }
         /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
+        /// <summary>
         /// Sets thresholds for AI moderation
         /// </summary>
         [JsonPropertyName("automod_thresholds")]
@@ -7404,6 +7420,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("commands")]
         public List<string> Commands { get; set; }
+        /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
         [JsonPropertyName("chat_preferences")]
         public ChatPreferences? ChatPreferences { get; set; }
         [JsonPropertyName("grants")]
@@ -7518,6 +7539,11 @@ namespace GetStream.Models
         public List<BlockListOptions> Blocklists { get; set; }
         [JsonPropertyName("mark_types")]
         public List<string> MarkTypes { get; set; }
+        /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
         /// <summary>
         /// Sets thresholds for AI moderation
         /// </summary>
@@ -8972,6 +8998,11 @@ namespace GetStream.Models
         public List<BlockListOptions> Blocklists { get; set; }
         [JsonPropertyName("mark_types")]
         public List<string> MarkTypes { get; set; }
+        /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
         /// <summary>
         /// Sets thresholds for AI moderation
         /// </summary>
@@ -10734,6 +10765,16 @@ namespace GetStream.Models
         public string Status { get; set; }
     }
 
+    public class ConcurrencyBuckets
+    {
+        [JsonPropertyName("bucket_minutes")]
+        public int BucketMinutes { get; set; }
+        [JsonPropertyName("start")]
+        public string Start { get; set; }
+        [JsonPropertyName("max")]
+        public List<int> Max { get; set; }
+    }
+
     public class ConcurrencyMinute
     {
         [JsonPropertyName("joins")]
@@ -10825,6 +10866,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("commands")]
         public List<string> Commands { get; set; }
+        /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
         [JsonPropertyName("chat_preferences")]
         public ChatPreferences? ChatPreferences { get; set; }
         /// <summary>
@@ -11420,6 +11466,11 @@ namespace GetStream.Models
         [JsonPropertyName("permissions")]
         public List<PolicyRequest> Permissions { get; set; }
         /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
+        /// <summary>
         /// Sets thresholds for AI moderation
         /// </summary>
         [JsonPropertyName("automod_thresholds")]
@@ -11530,6 +11581,11 @@ namespace GetStream.Models
         public List<BlockListOptions> Blocklists { get; set; }
         [JsonPropertyName("mark_types")]
         public List<string> MarkTypes { get; set; }
+        /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
         /// <summary>
         /// Sets thresholds for AI moderation
         /// </summary>
@@ -13587,6 +13643,20 @@ namespace GetStream.Models
         public double? SharePct { get; set; }
         [JsonPropertyName("watch_share_pct")]
         public double? WatchSharePct { get; set; }
+    }
+
+    public class DetectMemberLanguagesConfig
+    {
+        /// <summary>
+        /// Number of most common member languages to translate into, next to the channel's auto_translation_language. The author's language is skipped without picking another. Between 1 and 5, defaults to 2
+        /// </summary>
+        [JsonPropertyName("max_languages")]
+        public int? MaxLanguages { get; set; }
+        /// <summary>
+        /// Percentage of all channel members that must have that language set for it to be picked. Between 0 and 100, defaults to 0
+        /// </summary>
+        [JsonPropertyName("min_member_share")]
+        public int? MinMemberShare { get; set; }
     }
 
     public class DetectedURLResponse
@@ -17562,6 +17632,11 @@ namespace GetStream.Models
         public List<BlockListOptions> Blocklists { get; set; }
         [JsonPropertyName("mark_types")]
         public List<string> MarkTypes { get; set; }
+        /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
         /// <summary>
         /// Sets thresholds for AI moderation
         /// </summary>
@@ -22112,6 +22187,51 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("reaction")]
         public ReactionValidation? Reaction { get; set; }
+    }
+
+    public class MessageSchemaViolationEvent
+    {
+        /// <summary>
+        /// Date/time of creation
+        /// </summary>
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// The ID of the message that violated the schema. The event is sent when the write is checked, so the message may never be stored: the write can fail later, and a channel update whose change is a no-op sends no system message
+        /// </summary>
+        [JsonPropertyName("message_id")]
+        public string MessageID { get; set; }
+        /// <summary>
+        /// The write that was checked: send, update, partial_update, schedule, update_scheduled, live_location or system_message
+        /// </summary>
+        [JsonPropertyName("operation")]
+        public string Operation { get; set; }
+        /// <summary>
+        /// The schema violations found
+        /// </summary>
+        [JsonPropertyName("violations")]
+        public List<SchemaViolation> Violations { get; set; }
+        [JsonPropertyName("custom")]
+        public object Custom { get; set; }
+        /// <summary>
+        /// The type of event: "message.schema_violation" in this case
+        /// </summary>
+        [JsonPropertyName("type")]
+        public string Type { get; set; }
+        /// <summary>
+        /// The CID of the channel the message was written to
+        /// </summary>
+        [JsonPropertyName("cid")]
+        public string? Cid { get; set; }
+        [JsonPropertyName("received_at")]
+        public DateTime? ReceivedAt { get; set; }
+        /// <summary>
+        /// The ID of the scheduled message, set for scheduled message writes
+        /// </summary>
+        [JsonPropertyName("scheduled_message_id")]
+        public string? ScheduledMessageID { get; set; }
+        [JsonPropertyName("user")]
+        public UserResponseCommonFields? User { get; set; }
     }
 
     public class MessageStatsResponse
@@ -29504,6 +29624,46 @@ namespace GetStream.Models
         public UserResponse User { get; set; }
     }
 
+    public class ReactionSchemaViolationEvent
+    {
+        /// <summary>
+        /// Date/time of creation
+        /// </summary>
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// The ID of the message the reaction belongs to
+        /// </summary>
+        [JsonPropertyName("message_id")]
+        public string MessageID { get; set; }
+        /// <summary>
+        /// The write that was checked, always reaction
+        /// </summary>
+        [JsonPropertyName("operation")]
+        public string Operation { get; set; }
+        /// <summary>
+        /// The schema violations found
+        /// </summary>
+        [JsonPropertyName("violations")]
+        public List<SchemaViolation> Violations { get; set; }
+        [JsonPropertyName("custom")]
+        public object Custom { get; set; }
+        /// <summary>
+        /// The type of event: "reaction.schema_violation" in this case
+        /// </summary>
+        [JsonPropertyName("type")]
+        public string Type { get; set; }
+        /// <summary>
+        /// The CID of the channel the reaction was written to
+        /// </summary>
+        [JsonPropertyName("cid")]
+        public string? Cid { get; set; }
+        [JsonPropertyName("received_at")]
+        public DateTime? ReceivedAt { get; set; }
+        [JsonPropertyName("user")]
+        public UserResponseCommonFields? User { get; set; }
+    }
+
     public class ReactionUpdatedEvent
     {
         /// <summary>
@@ -32459,6 +32619,25 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("status")]
         public List<ScheduledMessageQueryStatus> Status { get; set; }
+    }
+
+    public class SchemaViolation
+    {
+        /// <summary>
+        /// Human-readable explanation of the violation
+        /// </summary>
+        [JsonPropertyName("message")]
+        public string Message { get; set; }
+        /// <summary>
+        /// JSON Pointer to the offending location in the validated document
+        /// </summary>
+        [JsonPropertyName("path")]
+        public string Path { get; set; }
+        /// <summary>
+        /// The schema keyword that failed
+        /// </summary>
+        [JsonPropertyName("rule")]
+        public string Rule { get; set; }
     }
 
     public class ScoreBands
@@ -36655,6 +36834,11 @@ namespace GetStream.Models
         [JsonPropertyName("permissions")]
         public List<PolicyRequest> Permissions { get; set; }
         /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
+        /// <summary>
         /// Sets thresholds for AI moderation
         /// </summary>
         [JsonPropertyName("automod_thresholds")]
@@ -36762,6 +36946,11 @@ namespace GetStream.Models
         public List<BlockListOptions> Blocklists { get; set; }
         [JsonPropertyName("mark_types")]
         public List<string> MarkTypes { get; set; }
+        /// <summary>
+        /// Auto translation settings. Unset fields take the default on a channel type and keep the channel type's value in config overrides.
+        /// </summary>
+        [JsonPropertyName("auto_translation")]
+        public AutoTranslationConfig? AutoTranslation { get; set; }
         /// <summary>
         /// Sets thresholds for AI moderation
         /// </summary>

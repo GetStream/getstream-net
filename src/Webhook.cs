@@ -161,6 +161,7 @@ namespace GetStream
         public const string MessageNew = "message.new";
         public const string MessagePending = "message.pending";
         public const string MessageRead = "message.read";
+        public const string MessageSchemaViolation = "message.schema_violation";
         public const string MessageUnblocked = "message.unblocked";
         public const string MessageUndeleted = "message.undeleted";
         public const string MessageUpdated = "message.updated";
@@ -183,6 +184,7 @@ namespace GetStream
         public const string PollVoteRemoved = "poll.vote_removed";
         public const string ReactionDeleted = "reaction.deleted";
         public const string ReactionNew = "reaction.new";
+        public const string ReactionSchemaViolation = "reaction.schema_violation";
         public const string ReactionUpdated = "reaction.updated";
         public const string ReminderCreated = "reminder.created";
         public const string ReminderDeleted = "reminder.deleted";
@@ -453,6 +455,7 @@ namespace GetStream
                 "message.new" => typeof(MessageNewEvent),
                 "message.pending" => typeof(PendingMessageEvent),
                 "message.read" => typeof(MessageReadEvent),
+                "message.schema_violation" => typeof(MessageSchemaViolationEvent),
                 "message.unblocked" => typeof(MessageUnblockedEvent),
                 "message.undeleted" => typeof(MessageUndeletedEvent),
                 "message.updated" => typeof(MessageUpdatedEvent),
@@ -475,6 +478,7 @@ namespace GetStream
                 "poll.vote_removed" => typeof(PollVoteRemovedEvent),
                 "reaction.deleted" => typeof(ReactionDeletedEvent),
                 "reaction.new" => typeof(ReactionNewEvent),
+                "reaction.schema_violation" => typeof(ReactionSchemaViolationEvent),
                 "reaction.updated" => typeof(ReactionUpdatedEvent),
                 "reminder.created" => typeof(ReminderCreatedEvent),
                 "reminder.deleted" => typeof(ReminderDeletedEvent),
