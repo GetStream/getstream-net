@@ -1989,7 +1989,7 @@ namespace GetStream.Models
     public class AddCommentsBatchRequest
     {
         /// <summary>
-        /// List of comments to add
+        /// List of comments to add (max 100)
         /// </summary>
         [JsonPropertyName("comments")]
         public List<AddCommentRequest> Comments { get; set; }
@@ -14602,6 +14602,16 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("messages_to")]
         public DateTime? MessagesTo { get; set; }
+        /// <summary>
+        /// Replace other users' IDs and channel IDs in the export file with deterministic placeholders (user-<hash>, conversation-<hash>) derived from redact_salt, so the same ID maps to the same placeholder across files exported with the same salt. The exported user's own ID is kept. IDs are replaced wherever they appear (structured fields, custom data, attachment URLs, message text) once the export knows them. The export knows a user from the exported records: users the exported user mentioned, and users who pinned or deleted their messages or created their polls or calls; channel members are not loaded. Requires redact_salt and exactly one entry in user_ids. Limits: IDs shorter than 8 characters are replaced only when they are the whole string value, and an ID first seen after a record was written is not replaced in that earlier record.
+        /// </summary>
+        [JsonPropertyName("redact_ids")]
+        public bool? RedactIds { get; set; }
+        /// <summary>
+        /// Secret used to derive the placeholders (at most 255 characters). Required with redact_ids and rejected without it.
+        /// </summary>
+        [JsonPropertyName("redact_salt")]
+        public string? RedactSalt { get; set; }
         /// <summary>
         /// Limit the export to these channels, in type:id form (at most 100, not empty). Without it every channel of the users is exported.
         /// </summary>
