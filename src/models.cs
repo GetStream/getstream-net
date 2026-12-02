@@ -3415,10 +3415,15 @@ namespace GetStream.Models
     public class AttachmentTranscriptResponse
     {
         /// <summary>
-        /// Why the recording could not be transcribed: unsupported_format, too_large, blocked_url, fetch_failed or invalid_response
+        /// Why the recording could not be transcribed: too_large, unsupported_format or unavailable. Treat unknown values as unavailable
         /// </summary>
         [JsonPropertyName("error")]
         public string? Error { get; set; }
+        /// <summary>
+        /// pending while the recording is queued for transcription, then completed (with text) or failed (with error). Transcripts stored before the status existed have none
+        /// </summary>
+        [JsonPropertyName("status")]
+        public string? Status { get; set; }
         /// <summary>
         /// Transcribed text of the recording
         /// </summary>
