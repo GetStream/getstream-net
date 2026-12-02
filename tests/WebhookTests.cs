@@ -1242,6 +1242,14 @@ namespace GetStream.Tests
         }
 
         [Test]
+        public void ParseWebhookEvent_MessageSchemaViolation_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"message.schema_violation\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<MessageSchemaViolationEvent>());
+        }
+
+        [Test]
         public void ParseWebhookEvent_MessageUnblocked_ReturnsCorrectType()
         {
             var payload = "{\"type\":\"message.unblocked\"}";
@@ -1415,6 +1423,14 @@ namespace GetStream.Tests
             var payload = "{\"type\":\"reaction.new\"}";
             var result = Webhook.ParseWebhookEvent(payload);
             Assert.That(result, Is.InstanceOf<ReactionNewEvent>());
+        }
+
+        [Test]
+        public void ParseWebhookEvent_ReactionSchemaViolation_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"reaction.schema_violation\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<ReactionSchemaViolationEvent>());
         }
 
         [Test]
