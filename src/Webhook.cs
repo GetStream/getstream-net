@@ -153,6 +153,7 @@ namespace GetStream
         public const string IngressError = "ingress.error";
         public const string IngressStarted = "ingress.started";
         public const string IngressStopped = "ingress.stopped";
+        public const string IngressStreamKeyRejected = "ingress.stream_key.rejected";
         public const string MemberAdded = "member.added";
         public const string MemberRemoved = "member.removed";
         public const string MemberUpdated = "member.updated";
@@ -447,6 +448,7 @@ namespace GetStream
                 "ingress.error" => typeof(IngressErrorEvent),
                 "ingress.started" => typeof(IngressStartedEvent),
                 "ingress.stopped" => typeof(IngressStoppedEvent),
+                "ingress.stream_key.rejected" => typeof(IngressStreamKeyRejectedEvent),
                 "member.added" => typeof(MemberAddedEvent),
                 "member.removed" => typeof(MemberRemovedEvent),
                 "member.updated" => typeof(MemberUpdatedEvent),

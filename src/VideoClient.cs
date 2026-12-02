@@ -1075,6 +1075,82 @@ namespace GetStream
             return result;
         }
 
+        // Creates a stream key for the app's static RTMP ingest URL. Bind it to a call before streaming
+        public async Task<StreamResponse<CreateIngressStreamKeyResponse>> CreateIngressStreamKeyAsync(CreateIngressStreamKeyRequest request,
+            CancellationToken cancellationToken = default)
+        {
+
+            var result = await _client.MakeRequestAsync<CreateIngressStreamKeyRequest, CreateIngressStreamKeyResponse>(
+                "POST",
+                "/api/v2/video/ingress/stream_keys", null, request, null,
+                cancellationToken);
+            return result;
+        }
+
+        // Deletes a stream key. New connections with its secret are rejected. Streams already live are not affected
+        public async Task<StreamResponse<DeleteIngressStreamKeyResponse>> DeleteIngressStreamKeyAsync(string id, object request = null,
+            CancellationToken cancellationToken = default)
+        {
+            var pathParams = new Dictionary<string, string>
+            {
+                ["id"] = id,
+            };
+
+            var result = await _client.MakeRequestAsync<object, DeleteIngressStreamKeyResponse>(
+                "DELETE",
+                "/api/v2/video/ingress/stream_keys/{id}", null, null, pathParams,
+                cancellationToken);
+            return result;
+        }
+
+        // Returns a stream key with its secret, so it can be shown again to a streamer who lost it
+        public async Task<StreamResponse<GetIngressStreamKeyResponse>> GetIngressStreamKeyAsync(string id, object request = null,
+            CancellationToken cancellationToken = default)
+        {
+            var pathParams = new Dictionary<string, string>
+            {
+                ["id"] = id,
+            };
+
+            var result = await _client.MakeRequestAsync<object, GetIngressStreamKeyResponse>(
+                "GET",
+                "/api/v2/video/ingress/stream_keys/{id}", null, null, pathParams,
+                cancellationToken);
+            return result;
+        }
+
+        // Removes a stream key's binding. New connections are rejected as no_binding until it is bound again. Streams already live are not affected
+        public async Task<StreamResponse<UnbindIngressStreamKeyResponse>> UnbindIngressStreamKeyAsync(string id, object request = null,
+            CancellationToken cancellationToken = default)
+        {
+            var pathParams = new Dictionary<string, string>
+            {
+                ["id"] = id,
+            };
+
+            var result = await _client.MakeRequestAsync<object, UnbindIngressStreamKeyResponse>(
+                "DELETE",
+                "/api/v2/video/ingress/stream_keys/{id}/binding", null, null, pathParams,
+                cancellationToken);
+            return result;
+        }
+
+        // Binds a stream key to a call, replacing any previous binding. Every connection streams into the bound call until the call ends or another call is bound. The stream key's user needs permission to join and publish in the call. The binding is read when an encoder connects, so streams already live stay in their call
+        public async Task<StreamResponse<BindIngressStreamKeyResponse>> BindIngressStreamKeyAsync(string id, BindIngressStreamKeyRequest request,
+            CancellationToken cancellationToken = default)
+        {
+            var pathParams = new Dictionary<string, string>
+            {
+                ["id"] = id,
+            };
+
+            var result = await _client.MakeRequestAsync<BindIngressStreamKeyRequest, BindIngressStreamKeyResponse>(
+                "PUT",
+                "/api/v2/video/ingress/stream_keys/{id}/binding", null, request, pathParams,
+                cancellationToken);
+            return result;
+        }
+
         // Determine authentication requirements for an inbound SIP call before sending a digest challenge
         public async Task<StreamResponse<ResolveSipAuthResponse>> ResolveSipAuthAsync(ResolveSipAuthRequest request,
             CancellationToken cancellationToken = default)

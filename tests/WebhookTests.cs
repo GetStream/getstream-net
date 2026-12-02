@@ -1178,6 +1178,14 @@ namespace GetStream.Tests
         }
 
         [Test]
+        public void ParseWebhookEvent_IngressStreamKeyRejected_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"ingress.stream_key.rejected\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<IngressStreamKeyRejectedEvent>());
+        }
+
+        [Test]
         public void ParseWebhookEvent_MemberAdded_ReturnsCorrectType()
         {
             var payload = "{\"type\":\"member.added\"}";
