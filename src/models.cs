@@ -4003,6 +4003,26 @@ namespace GetStream.Models
         public string? Prev { get; set; }
     }
 
+    public class BindIngressStreamKeyRequest
+    {
+        /// <summary>
+        /// ID of the call
+        /// </summary>
+        [JsonPropertyName("call_id")]
+        public string CallID { get; set; }
+        /// <summary>
+        /// Type of the call
+        /// </summary>
+        [JsonPropertyName("call_type")]
+        public string CallType { get; set; }
+    }
+
+    public class BindIngressStreamKeyResponse
+    {
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+    }
+
     public class BlendArrangeConfig
     {
         /// <summary>
@@ -11986,6 +12006,41 @@ namespace GetStream.Models
         public ImportV2TaskSettings Settings { get; set; }
     }
 
+    public class CreateIngressStreamKeyRequest
+    {
+        /// <summary>
+        /// ID of the stream key, chosen by you. Using the user's ID lets you address the key without storing anything
+        /// </summary>
+        [JsonPropertyName("id")]
+        public string ID { get; set; }
+        /// <summary>
+        /// User the stream joins the call as. Use a dedicated user per stream key
+        /// </summary>
+        [JsonPropertyName("user_id")]
+        public string UserID { get; set; }
+    }
+
+    public class CreateIngressStreamKeyResponse
+    {
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+        /// <summary>
+        /// The app's ingest URL, pasted into the encoder's Server field
+        /// </summary>
+        [JsonPropertyName("ingest_url")]
+        public string IngestUrl { get; set; }
+        /// <summary>
+        /// The stream key's secret, pasted into the encoder's Stream Key field
+        /// </summary>
+        [JsonPropertyName("secret")]
+        public string Secret { get; set; }
+        /// <summary>
+        /// A stream key for the static RTMP ingest URL. The secret is returned only by the create and get endpoints
+        /// </summary>
+        [JsonPropertyName("stream_key")]
+        public IngressStreamKeyResponse StreamKey { get; set; }
+    }
+
     public class CreateMembershipLevelRequest
     {
         /// <summary>
@@ -13188,6 +13243,12 @@ namespace GetStream.Models
         /// <summary>
         /// Duration of the request in milliseconds
         /// </summary>
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+    }
+
+    public class DeleteIngressStreamKeyResponse
+    {
         [JsonPropertyName("duration")]
         public string Duration { get; set; }
     }
@@ -18086,6 +18147,27 @@ namespace GetStream.Models
         public object Result { get; set; }
     }
 
+    public class GetIngressStreamKeyResponse
+    {
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+        /// <summary>
+        /// The app's ingest URL, pasted into the encoder's Server field
+        /// </summary>
+        [JsonPropertyName("ingest_url")]
+        public string IngestUrl { get; set; }
+        /// <summary>
+        /// The stream key's secret, pasted into the encoder's Stream Key field
+        /// </summary>
+        [JsonPropertyName("secret")]
+        public string Secret { get; set; }
+        /// <summary>
+        /// A stream key for the static RTMP ingest URL. The secret is returned only by the create and get endpoints
+        /// </summary>
+        [JsonPropertyName("stream_key")]
+        public IngressStreamKeyResponse StreamKey { get; set; }
+    }
+
     public class GetManyMessagesResponse
     {
         [JsonPropertyName("duration")]
@@ -19562,6 +19644,95 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("type")]
         public string Type { get; set; }
+    }
+
+    public class IngressStreamKeyRejectedEvent
+    {
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// Why the connection was rejected: no_binding (the stream key is not bound to a call) or call_ended (the bound call has ended; deleting a call ends it). New reasons may be added
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string Reason { get; set; }
+        /// <summary>
+        /// ID of the stream key
+        /// </summary>
+        [JsonPropertyName("stream_key_id")]
+        public string StreamKeyID { get; set; }
+        /// <summary>
+        /// User of the stream key
+        /// </summary>
+        [JsonPropertyName("user_id")]
+        public string UserID { get; set; }
+        /// <summary>
+        /// The type of event: "ingress.stream_key.rejected" in this case
+        /// </summary>
+        [JsonPropertyName("type")]
+        public string Type { get; set; }
+        /// <summary>
+        /// The call the stream key was bound to, or null
+        /// </summary>
+        [JsonPropertyName("call_cid")]
+        public string? CallCid { get; set; }
+    }
+
+    public class IngressStreamKeyRejectionResponse
+    {
+        /// <summary>
+        /// When the connection was rejected
+        /// </summary>
+        [JsonPropertyName("at")]
+        public DateTime At { get; set; }
+        /// <summary>
+        /// Why the connection was rejected: no_binding or call_ended. New reasons may be added
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string Reason { get; set; }
+    }
+
+    public class IngressStreamKeyResponse
+    {
+        /// <summary>
+        /// Creation timestamp
+        /// </summary>
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// Unique identifier of the stream key
+        /// </summary>
+        [JsonPropertyName("id")]
+        public string ID { get; set; }
+        /// <summary>
+        /// Last update timestamp
+        /// </summary>
+        [JsonPropertyName("updated_at")]
+        public DateTime UpdatedAt { get; set; }
+        /// <summary>
+        /// User the stream joins the call as
+        /// </summary>
+        [JsonPropertyName("user_id")]
+        public string UserID { get; set; }
+        /// <summary>
+        /// When the stream key was last bound
+        /// </summary>
+        [JsonPropertyName("bound_at")]
+        public DateTime? BoundAt { get; set; }
+        /// <summary>
+        /// CID of the call the stream key is bound to, or null
+        /// </summary>
+        [JsonPropertyName("bound_call_cid")]
+        public string? BoundCallCid { get; set; }
+        /// <summary>
+        /// When an encoder last connected with this stream key
+        /// </summary>
+        [JsonPropertyName("last_used_at")]
+        public DateTime? LastUsedAt { get; set; }
+        /// <summary>
+        /// Last rejection of a stream key
+        /// </summary>
+        [JsonPropertyName("last_rejection")]
+        public IngressStreamKeyRejectionResponse? LastRejection { get; set; }
     }
 
     public class IngressVideoEncodingOptions
@@ -35600,6 +35771,12 @@ namespace GetStream.Models
     }
 
     public class UnbanResponse
+    {
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+    }
+
+    public class UnbindIngressStreamKeyResponse
     {
         [JsonPropertyName("duration")]
         public string Duration { get; set; }
