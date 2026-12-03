@@ -115,6 +115,8 @@ namespace GetStream.Models
         public List<AWSRekognitionRule> Rules { get; set; }
         [JsonPropertyName("audio_config")]
         public AIAudioConfigRequest? AudioConfig { get; set; }
+        [JsonPropertyName("keyframe_config")]
+        public KeyframeConfigRequest? KeyframeConfig { get; set; }
     }
 
     public class AIVideoConfigResponse
@@ -131,6 +133,8 @@ namespace GetStream.Models
         public List<BodyguardRule> OcrSeverityRules { get; set; }
         [JsonPropertyName("audio_config")]
         public AIAudioConfigResponse? AudioConfig { get; set; }
+        [JsonPropertyName("keyframe_config")]
+        public KeyframeConfigResponse? KeyframeConfig { get; set; }
     }
 
     public class APIError
@@ -20023,6 +20027,44 @@ namespace GetStream.Models
         public int? JoinAttempts { get; set; }
         [JsonPropertyName("join_success_rate")]
         public double? JoinSuccessRate { get; set; }
+    }
+
+    public class KeyframeConfigRequest
+    {
+        /// <summary>
+        /// Stop scoring frames once one reaches the highest action the video rules can produce. The video's action is the same as scoring every frame, but its labels and per-frame results cover only the frames scored. Has no effect while a moderation rule has a video_content, video_rule or ocr_content condition, since those read the labels or text of every frame. Defaults to false
+        /// </summary>
+        [JsonPropertyName("early_stop")]
+        public bool? EarlyStop { get; set; }
+        /// <summary>
+        /// Frames sampled per second of video for keyframe moderation. 0 or omitted uses 1.0; otherwise between 0.017 and 1.0. At most 100 frames are taken from a video, spread evenly over its length
+        /// </summary>
+        [JsonPropertyName("frames_per_second")]
+        public double? FramesPerSecond { get; set; }
+        /// <summary>
+        /// How sampled frames are chosen for scoring. uniform (default) scores every sampled frame; scene_change scores a sampled frame only when the scene changed, it is the first frame, or 10 s passed since the last scored frame
+        /// </summary>
+        [JsonPropertyName("strategy")]
+        public string? Strategy { get; set; }
+    }
+
+    public class KeyframeConfigResponse
+    {
+        /// <summary>
+        /// Stop scoring frames once one reaches the highest action the video rules can produce. The video's action is the same as scoring every frame, but its labels and per-frame results cover only the frames scored. Has no effect while a moderation rule has a video_content, video_rule or ocr_content condition, since those read the labels or text of every frame. Defaults to false
+        /// </summary>
+        [JsonPropertyName("early_stop")]
+        public bool? EarlyStop { get; set; }
+        /// <summary>
+        /// Frames sampled per second of video for keyframe moderation. 0 or omitted uses 1.0; otherwise between 0.017 and 1.0. At most 100 frames are taken from a video, spread evenly over its length
+        /// </summary>
+        [JsonPropertyName("frames_per_second")]
+        public double? FramesPerSecond { get; set; }
+        /// <summary>
+        /// How sampled frames are chosen for scoring. uniform (default) scores every sampled frame; scene_change scores a sampled frame only when the scene changed, it is the first frame, or 10 s passed since the last scored frame
+        /// </summary>
+        [JsonPropertyName("strategy")]
+        public string? Strategy { get; set; }
     }
 
     public class KeyframeOCRRuleParameters
