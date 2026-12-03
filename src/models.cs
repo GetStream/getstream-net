@@ -7301,6 +7301,10 @@ namespace GetStream.Models
         public bool MarkMessagesPending { get; set; }
         [JsonPropertyName("max_message_length")]
         public int MaxMessageLength { get; set; }
+        [JsonPropertyName("message_delete_window")]
+        public int MessageDeleteWindow { get; set; }
+        [JsonPropertyName("message_edit_window")]
+        public int MessageEditWindow { get; set; }
         [JsonPropertyName("message_retention")]
         public string MessageRetention { get; set; }
         [JsonPropertyName("mutes")]
@@ -7491,6 +7495,10 @@ namespace GetStream.Models
         public bool MarkMessagesPending { get; set; }
         [JsonPropertyName("max_message_length")]
         public int MaxMessageLength { get; set; }
+        [JsonPropertyName("message_delete_window")]
+        public int MessageDeleteWindow { get; set; }
+        [JsonPropertyName("message_edit_window")]
+        public int MessageEditWindow { get; set; }
         [JsonPropertyName("message_retention")]
         public string MessageRetention { get; set; }
         [JsonPropertyName("mutes")]
@@ -8966,6 +8974,10 @@ namespace GetStream.Models
         public bool MarkMessagesPending { get; set; }
         [JsonPropertyName("max_message_length")]
         public int MaxMessageLength { get; set; }
+        [JsonPropertyName("message_delete_window")]
+        public int MessageDeleteWindow { get; set; }
+        [JsonPropertyName("message_edit_window")]
+        public int MessageEditWindow { get; set; }
         [JsonPropertyName("message_retention")]
         public string MessageRetention { get; set; }
         [JsonPropertyName("mutes")]
@@ -11386,6 +11398,16 @@ namespace GetStream.Models
         [JsonPropertyName("mark_messages_pending")]
         public bool? MarkMessagesPending { get; set; }
         /// <summary>
+        /// Seconds after creation during which the author can delete their own message, 0 means no limit
+        /// </summary>
+        [JsonPropertyName("message_delete_window")]
+        public int? MessageDeleteWindow { get; set; }
+        /// <summary>
+        /// Seconds after creation during which the author can edit their own message, 0 means no limit
+        /// </summary>
+        [JsonPropertyName("message_edit_window")]
+        public int? MessageEditWindow { get; set; }
+        /// <summary>
         /// Message retention. One of: infinite, numeric
         /// </summary>
         [JsonPropertyName("message_retention")]
@@ -11549,6 +11571,10 @@ namespace GetStream.Models
         public bool MarkMessagesPending { get; set; }
         [JsonPropertyName("max_message_length")]
         public int MaxMessageLength { get; set; }
+        [JsonPropertyName("message_delete_window")]
+        public int MessageDeleteWindow { get; set; }
+        [JsonPropertyName("message_edit_window")]
+        public int MessageEditWindow { get; set; }
         [JsonPropertyName("message_retention")]
         public string MessageRetention { get; set; }
         [JsonPropertyName("mutes")]
@@ -17641,6 +17667,10 @@ namespace GetStream.Models
         public bool MarkMessagesPending { get; set; }
         [JsonPropertyName("max_message_length")]
         public int MaxMessageLength { get; set; }
+        [JsonPropertyName("message_delete_window")]
+        public int MessageDeleteWindow { get; set; }
+        [JsonPropertyName("message_edit_window")]
+        public int MessageEditWindow { get; set; }
         [JsonPropertyName("message_retention")]
         public string MessageRetention { get; set; }
         [JsonPropertyName("mutes")]
@@ -36996,6 +37026,10 @@ namespace GetStream.Models
         public bool? MarkMessagesPending { get; set; }
         [JsonPropertyName("max_message_length")]
         public int? MaxMessageLength { get; set; }
+        [JsonPropertyName("message_delete_window")]
+        public int? MessageDeleteWindow { get; set; }
+        [JsonPropertyName("message_edit_window")]
+        public int? MessageEditWindow { get; set; }
         [JsonPropertyName("message_retention")]
         public string? MessageRetention { get; set; }
         [JsonPropertyName("mutes")]
@@ -37099,6 +37133,10 @@ namespace GetStream.Models
         public bool MarkMessagesPending { get; set; }
         [JsonPropertyName("max_message_length")]
         public int MaxMessageLength { get; set; }
+        [JsonPropertyName("message_delete_window")]
+        public int MessageDeleteWindow { get; set; }
+        [JsonPropertyName("message_edit_window")]
+        public int MessageEditWindow { get; set; }
         [JsonPropertyName("message_retention")]
         public string MessageRetention { get; set; }
         [JsonPropertyName("mutes")]
