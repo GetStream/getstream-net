@@ -22290,11 +22290,6 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("thread_participants")]
         public List<UserResponse> ThreadParticipants { get; set; }
-        /// <summary>
-        /// User response object
-        /// </summary>
-        [JsonPropertyName("deleted_by")]
-        public UserResponse? DeletedBy { get; set; }
         [JsonPropertyName("draft")]
         public DraftResponse? Draft { get; set; }
         /// <summary>
@@ -33139,11 +33134,6 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("channel")]
         public ChannelResponse? Channel { get; set; }
-        /// <summary>
-        /// User response object
-        /// </summary>
-        [JsonPropertyName("deleted_by")]
-        public UserResponse? DeletedBy { get; set; }
         [JsonPropertyName("draft")]
         public DraftResponse? Draft { get; set; }
         [JsonPropertyName("i18n")]
