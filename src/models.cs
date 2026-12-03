@@ -2757,6 +2757,11 @@ namespace GetStream.Models
         public bool DisableAuthChecks { get; set; }
         [JsonPropertyName("disable_permissions_checks")]
         public bool DisablePermissionsChecks { get; set; }
+        /// <summary>
+        /// Whether outbound webhook payloads (HTTP, SQS, SNS and Pub/Sub) are gzip-compressed.
+        /// </summary>
+        [JsonPropertyName("enable_hook_payload_compression")]
+        public bool EnableHookPayloadCompression { get; set; }
         [JsonPropertyName("enforce_unique_usernames")]
         public string EnforceUniqueUsernames { get; set; }
         [JsonPropertyName("feed_audit_logs_enabled")]
