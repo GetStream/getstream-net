@@ -30,7 +30,7 @@ namespace GetStream
                 var value = prop.GetValue(request);
                 if (value != null)
                 {
-                    queryParams[prop.Name.ToLower()] = value is System.Collections.IEnumerable items && value is not (string or System.Text.Json.Nodes.JsonNode)
+                    queryParams[QueryParamName(prop)] = value is System.Collections.IEnumerable items && value is not (string or System.Text.Json.Nodes.JsonNode or System.Collections.IDictionary)
                         ? string.Join(",", items.Cast<object?>().Select(FormatQueryValue))
                         : FormatQueryValue(value);
                 }
@@ -39,12 +39,20 @@ namespace GetStream
             return queryParams;
         }
 
+        // A [JsonPropertyName] wins; otherwise PascalCase becomes snake_case (IDGte to id_gte, UserIDs to user_ids), and snake_case names pass through.
+        private static string QueryParamName(System.Reflection.PropertyInfo prop) =>
+            System.Reflection.CustomAttributeExtensions.GetCustomAttribute<System.Text.Json.Serialization.JsonPropertyNameAttribute>(prop)?.Name
+            ?? System.Text.RegularExpressions.Regex.Replace(prop.Name, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])(?![A-Z]s(?:[A-Z]|$))", "_").ToLowerInvariant();
+
         private static string FormatQueryValue(object? value) => value switch
         {
             System.Text.Json.Nodes.JsonNode node and not System.Text.Json.Nodes.JsonValue => node.ToJsonString(),
             DateTime dt => (dt.Kind == DateTimeKind.Local ? dt.ToUniversalTime() : DateTime.SpecifyKind(dt, DateTimeKind.Utc)).ToString("O", System.Globalization.CultureInfo.InvariantCulture),
             DateTimeOffset dto => dto.ToString("O", System.Globalization.CultureInfo.InvariantCulture),
             IFormattable f => f.ToString(null, System.Globalization.CultureInfo.InvariantCulture),
+            string or System.Text.Json.Nodes.JsonValue => value.ToString()!,
+            // Dictionaries and objects, such as a filter, go as JSON rather than their type name or [key, value] pairs.
+            not null when value.GetType().IsClass => System.Text.Json.JsonSerializer.Serialize(value),
             _ => value?.ToString() ?? string.Empty,
         };
         private static readonly JsonSerializerOptions QueryPayloadJsonOptions =
