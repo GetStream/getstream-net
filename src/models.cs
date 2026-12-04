@@ -3865,6 +3865,11 @@ namespace GetStream.Models
         [JsonPropertyName("delete_reactions")]
         public bool? DeleteReactions { get; set; }
         /// <summary>
+        /// Feed where the ban applies, in group:id format. Cannot be combined with channel scope, shadow, IP bans or message/reaction deletion.
+        /// </summary>
+        [JsonPropertyName("feed_fid")]
+        public string? FeedFid { get; set; }
+        /// <summary>
         /// Whether to ban the user's IP address
         /// </summary>
         [JsonPropertyName("ip_ban")]
@@ -14876,6 +14881,50 @@ namespace GetStream.Models
         }
     }
 
+    public class FeedBanResponse
+    {
+        /// <summary>
+        /// Time the ban was first created
+        /// </summary>
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// Feed where the ban applies, in group:id format
+        /// </summary>
+        [JsonPropertyName("feed_fid")]
+        public string FeedFid { get; set; }
+        /// <summary>
+        /// Explanation for the ban
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string Reason { get; set; }
+        /// <summary>
+        /// ID of the banned user
+        /// </summary>
+        [JsonPropertyName("target_user_id")]
+        public string TargetUserID { get; set; }
+        /// <summary>
+        /// ID of the moderator who issued the ban, when available
+        /// </summary>
+        [JsonPropertyName("created_by_id")]
+        public string? CreatedByID { get; set; }
+        /// <summary>
+        /// Ban expiry time. Absent for permanent bans.
+        /// </summary>
+        [JsonPropertyName("expires")]
+        public DateTime? Expires { get; set; }
+        /// <summary>
+        /// User response object
+        /// </summary>
+        [JsonPropertyName("created_by")]
+        public UserResponse? CreatedBy { get; set; }
+        /// <summary>
+        /// User response object
+        /// </summary>
+        [JsonPropertyName("user")]
+        public UserResponse? User { get; set; }
+    }
+
     public class FeedCreatedEvent
     {
         /// <summary>
@@ -15361,6 +15410,7 @@ namespace GetStream.Models
         public static readonly FeedOwnCapability ADD_ACTIVITY_REACTION = new("add-activity-reaction");
         public static readonly FeedOwnCapability ADD_COMMENT = new("add-comment");
         public static readonly FeedOwnCapability ADD_COMMENT_REACTION = new("add-comment-reaction");
+        public static readonly FeedOwnCapability BAN_FEED_MEMBER = new("ban-feed-member");
         public static readonly FeedOwnCapability CREATE_FEED = new("create-feed");
         public static readonly FeedOwnCapability DELETE_ANY_ACTIVITY = new("delete-any-activity");
         public static readonly FeedOwnCapability DELETE_ANY_COMMENT = new("delete-any-comment");
@@ -27781,6 +27831,56 @@ namespace GetStream.Models
         public List<DraftResponse> Drafts { get; set; }
         [JsonPropertyName("next")]
         public string? Next { get; set; }
+        [JsonPropertyName("prev")]
+        public string? Prev { get; set; }
+    }
+
+    public class QueryFeedBansRequest
+    {
+        /// <summary>
+        /// Include expired bans in addition to active bans. Defaults to false.
+        /// </summary>
+        [JsonPropertyName("include_expired")]
+        public bool? IncludeExpired { get; set; }
+        /// <summary>
+        /// Page size. Defaults to 25; maximum 100.
+        /// </summary>
+        [JsonPropertyName("limit")]
+        public int? Limit { get; set; }
+        /// <summary>
+        /// Cursor for the next page
+        /// </summary>
+        [JsonPropertyName("next")]
+        public string? Next { get; set; }
+        /// <summary>
+        /// Cursor for the previous page
+        /// </summary>
+        [JsonPropertyName("prev")]
+        public string? Prev { get; set; }
+        /// <summary>
+        /// Optionally restrict results to this exact user ID
+        /// </summary>
+        [JsonPropertyName("target_user_id")]
+        public string? TargetUserID { get; set; }
+    }
+
+    public class QueryFeedBansResponse
+    {
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+        /// <summary>
+        /// Feed bans matching the query
+        /// </summary>
+        [JsonPropertyName("bans")]
+        public List<FeedBanResponse> Bans { get; set; }
+        /// <summary>
+        /// Cursor for the next page
+        /// </summary>
+        [JsonPropertyName("next")]
+        public string? Next { get; set; }
+        /// <summary>
+        /// Cursor for the previous page
+        /// </summary>
         [JsonPropertyName("prev")]
         public string? Prev { get; set; }
     }

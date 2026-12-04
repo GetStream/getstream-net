@@ -2279,6 +2279,43 @@ namespace GetStream.Tests
                 It.IsAny<CancellationToken>()), Times.Once);
         }
         [Test]
+        public async Task QueryFeedBansAsync_ShouldCallCorrectEndpoint()
+        {
+            // Arrange
+            var request = new QueryFeedBansRequest();
+            var feedGroupID = "test-feedGroupID";
+            var feedID = "test-feedID";
+
+            var expectedResponse = new StreamResponse<QueryFeedBansResponse>
+            {
+                Data = new QueryFeedBansResponse()
+            };
+
+            _mockClient.Setup(x => x.MakeRequestAsync<QueryFeedBansRequest, QueryFeedBansResponse>(
+                It.IsAny<string>(),
+                It.IsAny<string>(),
+                It.IsAny<Dictionary<string, string>>(),
+                It.IsAny<QueryFeedBansRequest>(),
+                It.IsAny<Dictionary<string, string>>(),
+                It.IsAny<CancellationToken>()))
+                .ReturnsAsync(expectedResponse);
+
+            // Act
+            var result = await _client.QueryFeedBansAsync(feedGroupID, feedID, request);
+
+            // Assert
+            Assert.That(result, Is.Not.Null);
+            Assert.That(result, Is.EqualTo(expectedResponse));
+
+            _mockClient.Verify(x => x.MakeRequestAsync<QueryFeedBansRequest, QueryFeedBansResponse>(
+                "POST",
+                "/api/v2/feeds/feed_groups/{feed_group_id}/feeds/{feed_id}/bans/query",
+                It.IsAny<Dictionary<string, string>>(),
+                It.IsAny<QueryFeedBansRequest>(),
+                It.IsAny<Dictionary<string, string>>(),
+                It.IsAny<CancellationToken>()), Times.Once);
+        }
+        [Test]
         public async Task ChangeFeedVisibilityAsync_ShouldCallCorrectEndpoint()
         {
             // Arrange
