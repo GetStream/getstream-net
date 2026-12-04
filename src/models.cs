@@ -4534,6 +4534,8 @@ namespace GetStream.Models
         public PoorByCause PoorViewersByCause { get; set; }
         [JsonPropertyName("broadcasts_with_screenshare")]
         public int? BroadcastsWithScreenshare { get; set; }
+        [JsonPropertyName("received_resolution")]
+        public RollupReceivedResolution? ReceivedResolution { get; set; }
     }
 
     public class BroadcastDigest
@@ -4558,6 +4560,8 @@ namespace GetStream.Models
         public SourceHealth Source { get; set; }
         [JsonPropertyName("viewers")]
         public ViewerBehavior Viewers { get; set; }
+        [JsonPropertyName("received_resolution")]
+        public ReceivedResolution? ReceivedResolution { get; set; }
     }
 
     public class BroadcastInfo
@@ -6543,7 +6547,7 @@ namespace GetStream.Models
         [JsonPropertyName("counts")]
         public CallStatsParticipantCounts Counts { get; set; }
         /// <summary>
-        /// The type of event, "call.report_ready" in this case
+        /// The type of event, "call.stats_report_ready" in this case
         /// </summary>
         [JsonPropertyName("type")]
         public string Type { get; set; }
@@ -30206,6 +30210,34 @@ namespace GetStream.Models
         public bool? SoftUnread { get; set; }
     }
 
+    public class ReceivedResolution
+    {
+        [JsonPropertyName("note")]
+        public string Note { get; set; }
+        [JsonPropertyName("coverage")]
+        public ReceivedResolutionCoverage Coverage { get; set; }
+        [JsonPropertyName("publisher_seconds_by_tier")]
+        public Dictionary<string, int> PublisherSecondsByTier { get; set; }
+        [JsonPropertyName("viewer_bytes_by_tier")]
+        public Dictionary<string, int> ViewerBytesByTier { get; set; }
+        [JsonPropertyName("viewer_seconds_by_tier")]
+        public Dictionary<string, int> ViewerSecondsByTier { get; set; }
+        [JsonPropertyName("viewers_by_max_tier")]
+        public Dictionary<string, int> ViewersByMaxTier { get; set; }
+    }
+
+    public class ReceivedResolutionCoverage
+    {
+        [JsonPropertyName("sfus")]
+        public int Sfus { get; set; }
+        [JsonPropertyName("usage_reports_found")]
+        public bool UsageReportsFound { get; set; }
+        [JsonPropertyName("user_sessions")]
+        public int UserSessions { get; set; }
+        [JsonPropertyName("absent_reason")]
+        public string? AbsentReason { get; set; }
+    }
+
     public class RecordSettings
     {
         [JsonPropertyName("mode")]
@@ -31430,6 +31462,18 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("scopes")]
         public List<string> Scopes { get; set; }
+    }
+
+    public class RollupReceivedResolution
+    {
+        [JsonPropertyName("broadcasts_total")]
+        public int BroadcastsTotal { get; set; }
+        [JsonPropertyName("broadcasts_with_usage")]
+        public int BroadcastsWithUsage { get; set; }
+        [JsonPropertyName("note")]
+        public string Note { get; set; }
+        [JsonPropertyName("viewer_seconds_by_tier")]
+        public Dictionary<string, int> ViewerSecondsByTier { get; set; }
     }
 
     public class RuleBuilderAction
