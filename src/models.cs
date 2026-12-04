@@ -4527,6 +4527,8 @@ namespace GetStream.Models
         public List<TopBroadcast> TopBroadcasts { get; set; }
         [JsonPropertyName("poor_viewers_by_cause")]
         public PoorByCause PoorViewersByCause { get; set; }
+        [JsonPropertyName("broadcasts_with_screenshare")]
+        public int? BroadcastsWithScreenshare { get; set; }
     }
 
     public class BroadcastDigest
@@ -26103,6 +26105,18 @@ namespace GetStream.Models
         public ResolutionMetricsTimeSeries? Resolution { get; set; }
     }
 
+    public class PublishedTracks
+    {
+        [JsonPropertyName("audio")]
+        public bool Audio { get; set; }
+        [JsonPropertyName("screenshare")]
+        public bool Screenshare { get; set; }
+        [JsonPropertyName("screenshare_audio")]
+        public bool ScreenshareAudio { get; set; }
+        [JsonPropertyName("video")]
+        public bool Video { get; set; }
+    }
+
     public class PublisherAllMetrics
     {
         [JsonPropertyName("audio")]
@@ -26145,6 +26159,8 @@ namespace GetStream.Models
         public string? Tool { get; set; }
         [JsonPropertyName("encoding")]
         public EncodingProfile? Encoding { get; set; }
+        [JsonPropertyName("published_tracks")]
+        public PublishedTracks? PublishedTracks { get; set; }
     }
 
     public class PublisherStatsResponse
@@ -34058,6 +34074,8 @@ namespace GetStream.Models
         public List<SourceInterruption> Interruptions { get; set; }
         [JsonPropertyName("publisher_sessions")]
         public List<PublisherSession> PublisherSessions { get; set; }
+        [JsonPropertyName("screenshare_used")]
+        public bool? ScreenshareUsed { get; set; }
     }
 
     public class SourceInterruption
