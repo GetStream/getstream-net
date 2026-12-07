@@ -4521,6 +4521,11 @@ namespace GetStream.Models
         public int DeadAirS { get; set; }
         [JsonPropertyName("hours_watched")]
         public double HoursWatched { get; set; }
+        /// <summary>
+        /// Number of the day's interruption incidents, host-side restarts included. Deprecated: Use delivery_incident_windows and source_incident_windows, which split this count in two.
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("incident_windows")]
         public int IncidentWindows { get; set; }
         [JsonPropertyName("max_peak_concurrent_viewers")]
@@ -4535,12 +4540,28 @@ namespace GetStream.Models
         public int UniqueViewersSum { get; set; }
         [JsonPropertyName("top_broadcasts")]
         public List<TopBroadcast> TopBroadcasts { get; set; }
+        /// <summary>
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("poor_viewers_by_cause")]
         public PoorByCause PoorViewersByCause { get; set; }
         [JsonPropertyName("broadcasts_with_screenshare")]
         public int? BroadcastsWithScreenshare { get; set; }
+        /// <summary>
+        /// Number of the day's quality.delivery_incidents.
+        /// </summary>
+        [JsonPropertyName("delivery_incident_windows")]
+        public int? DeliveryIncidentWindows { get; set; }
+        /// <summary>
+        /// Number of the day's quality.source_incidents.
+        /// </summary>
+        [JsonPropertyName("source_incident_windows")]
+        public int? SourceIncidentWindows { get; set; }
         [JsonPropertyName("received_resolution")]
         public RollupReceivedResolution? ReceivedResolution { get; set; }
+        [JsonPropertyName("unstable_viewers_by_cause")]
+        public UnstableByCause? UnstableViewersByCause { get; set; }
     }
 
     public class BroadcastDigest
@@ -4555,6 +4576,10 @@ namespace GetStream.Models
         public Coverage Coverage { get; set; }
         [JsonPropertyName("joins")]
         public Joins Joins { get; set; }
+        /// <summary>
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("poor_tail")]
         public PoorTail PoorTail { get; set; }
         [JsonPropertyName("quality")]
@@ -4567,6 +4592,8 @@ namespace GetStream.Models
         public ViewerBehavior Viewers { get; set; }
         [JsonPropertyName("received_resolution")]
         public ReceivedResolution? ReceivedResolution { get; set; }
+        [JsonPropertyName("unstable_tail")]
+        public UnstableTail? UnstableTail { get; set; }
     }
 
     public class BroadcastInfo
@@ -4601,10 +4628,20 @@ namespace GetStream.Models
         public double? AvgQualityScore { get; set; }
         [JsonPropertyName("p5_quality_score")]
         public double? P5QualityScore { get; set; }
+        /// <summary>
+        /// Share of the bucket's scored connections under 70. Deprecated: Use unstable_pct, the same value.
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("poor_pct")]
         public double? PoorPct { get; set; }
         [JsonPropertyName("share_pct")]
         public double? SharePct { get; set; }
+        /// <summary>
+        /// Share of the bucket's scored connections under 70 (below grade B).
+        /// </summary>
+        [JsonPropertyName("unstable_pct")]
+        public double? UnstablePct { get; set; }
         [JsonPropertyName("watch_share_pct")]
         public double? WatchSharePct { get; set; }
     }
@@ -6482,14 +6519,20 @@ namespace GetStream.Models
         public int? CallEventCount { get; set; }
         [JsonPropertyName("cq_grade")]
         public string? CqGrade { get; set; }
+        [JsonPropertyName("cq_network_score")]
+        public int? CqNetworkScore { get; set; }
         [JsonPropertyName("cq_score")]
         public int? CqScore { get; set; }
+        [JsonPropertyName("cq_stable_pct")]
+        public int? CqStablePct { get; set; }
         [JsonPropertyName("max_freezes_duration_ms")]
         public int? MaxFreezesDurationMs { get; set; }
         [JsonPropertyName("min_user_rating")]
         public int? MinUserRating { get; set; }
         [JsonPropertyName("total_participant_duration")]
         public int? TotalParticipantDuration { get; set; }
+        [JsonPropertyName("cq_affected_by")]
+        public List<string> CqAffectedBy { get; set; }
     }
 
     public class CallStatsParticipantSession
@@ -6506,6 +6549,8 @@ namespace GetStream.Models
         public string? BrowserVersion { get; set; }
         [JsonPropertyName("cq_grade")]
         public string? CqGrade { get; set; }
+        [JsonPropertyName("cq_network_score")]
+        public int? CqNetworkScore { get; set; }
         [JsonPropertyName("cq_score")]
         public int? CqScore { get; set; }
         [JsonPropertyName("current_ip")]
@@ -6538,6 +6583,8 @@ namespace GetStream.Models
         public string? UnifiedSessionID { get; set; }
         [JsonPropertyName("webrtc_version")]
         public string? WebrtcVersion { get; set; }
+        [JsonPropertyName("cq_affected_by")]
+        public List<string> CqAffectedBy { get; set; }
         [JsonPropertyName("location")]
         public CallStatsLocation? Location { get; set; }
     }
@@ -13760,10 +13807,20 @@ namespace GetStream.Models
         public double? AvgQualityScore { get; set; }
         [JsonPropertyName("p5_quality_score")]
         public double? P5QualityScore { get; set; }
+        /// <summary>
+        /// Share of the bucket's scored connections under 70. Deprecated: Use unstable_pct, the same value.
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("poor_pct")]
         public double? PoorPct { get; set; }
         [JsonPropertyName("share_pct")]
         public double? SharePct { get; set; }
+        /// <summary>
+        /// Share of the bucket's scored connections under 70 (below grade B).
+        /// </summary>
+        [JsonPropertyName("unstable_pct")]
+        public double? UnstablePct { get; set; }
         [JsonPropertyName("watch_share_pct")]
         public double? WatchSharePct { get; set; }
     }
@@ -14098,6 +14155,8 @@ namespace GetStream.Models
         public string? Resolution { get; set; }
         [JsonPropertyName("simulcast_layers")]
         public int? SimulcastLayers { get; set; }
+        [JsonPropertyName("video")]
+        public string? Video { get; set; }
     }
 
     public class EncryptionSettingsRequest
@@ -19022,6 +19081,22 @@ namespace GetStream.Models
     {
         [JsonPropertyName("enabled")]
         public bool? Enabled { get; set; }
+    }
+
+    public class GradeShares
+    {
+        [JsonPropertyName("a")]
+        public double? A { get; set; }
+        [JsonPropertyName("b")]
+        public double? B { get; set; }
+        [JsonPropertyName("c")]
+        public double? C { get; set; }
+        [JsonPropertyName("d")]
+        public double? D { get; set; }
+        [JsonPropertyName("e")]
+        public double? E { get; set; }
+        [JsonPropertyName("f")]
+        public double? F { get; set; }
     }
 
     public class GroupedChannelsBucket
@@ -26693,14 +26768,27 @@ namespace GetStream.Models
     {
         [JsonPropertyName("viewer_interruption_note")]
         public string ViewerInterruptionNote { get; set; }
+        /// <summary>
+        /// Windows where many viewers were interrupted at once, host-side restarts included. Deprecated: Use delivery_incidents and source_incidents, which split these incidents in two.
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("interruption_incidents")]
         public List<Incident> InterruptionIncidents { get; set; }
         [JsonPropertyName("connection_avg_jitter_ms")]
         public Percentiles ConnectionAvgJitterMs { get; set; }
         [JsonPropertyName("connection_avg_latency_ms")]
         public Percentiles ConnectionAvgLatencyMs { get; set; }
+        /// <summary>
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("score_bands_by_connection_pct")]
         public ScoreBands ScoreBandsByConnectionPct { get; set; }
+        /// <summary>
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("score_bands_by_watch_time_pct")]
         public ScoreBands ScoreBandsByWatchTimePct { get; set; }
         [JsonPropertyName("p50_quality_score")]
@@ -26709,6 +26797,20 @@ namespace GetStream.Models
         public double? P5QualityScore { get; set; }
         [JsonPropertyName("viewer_interruption_rate_pct")]
         public double? ViewerInterruptionRatePct { get; set; }
+        /// <summary>
+        /// The interruption incidents not caused by the host: viewers interrupted at once by delivery.
+        /// </summary>
+        [JsonPropertyName("delivery_incidents")]
+        public List<Incident> DeliveryIncidents { get; set; }
+        /// <summary>
+        /// The interruption incidents caused by the host's own restart: viewers rejoined in sync while the host's stream restarted on an SFU that stayed up.
+        /// </summary>
+        [JsonPropertyName("source_incidents")]
+        public List<Incident> SourceIncidents { get; set; }
+        [JsonPropertyName("grade_shares_by_connection_pct")]
+        public GradeShares? GradeSharesByConnectionPct { get; set; }
+        [JsonPropertyName("grade_shares_by_watch_time_pct")]
+        public GradeShares? GradeSharesByWatchTimePct { get; set; }
     }
 
     public class QualityScoreReport
@@ -35539,8 +35641,18 @@ namespace GetStream.Models
         public double HoursWatched { get; set; }
         [JsonPropertyName("peak_concurrent_viewers")]
         public int PeakConcurrentViewers { get; set; }
+        /// <summary>
+        /// Share of the broadcast's scored connections under 70. Deprecated: Use unstable_pct, the same value.
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("poor_pct")]
         public double? PoorPct { get; set; }
+        /// <summary>
+        /// Share of the broadcast's scored connections under 70 (below grade B).
+        /// </summary>
+        [JsonPropertyName("unstable_pct")]
+        public double? UnstablePct { get; set; }
     }
 
     public class TrackActivityMetricsEvent
@@ -36384,6 +36496,48 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("unread_count")]
         public int UnreadCount { get; set; }
+    }
+
+    public class UnstableByCause
+    {
+        [JsonPropertyName("delivery")]
+        public int Delivery { get; set; }
+        [JsonPropertyName("edge")]
+        public int Edge { get; set; }
+        [JsonPropertyName("isolated_local")]
+        public int IsolatedLocal { get; set; }
+        [JsonPropertyName("source")]
+        public int Source { get; set; }
+        [JsonPropertyName("unattributed")]
+        public int Unattributed { get; set; }
+    }
+
+    public class UnstableSupporting
+    {
+        [JsonPropertyName("delivery_incident_windows")]
+        public List<Incident> DeliveryIncidentWindows { get; set; }
+        [JsonPropertyName("edge_outlier_zones")]
+        public List<string> EdgeOutlierZones { get; set; }
+        [JsonPropertyName("source_drop_windows")]
+        public List<TimeWindow> SourceDropWindows { get; set; }
+        [JsonPropertyName("source_incident_windows")]
+        public List<Incident> SourceIncidentWindows { get; set; }
+    }
+
+    public class UnstableTail
+    {
+        [JsonPropertyName("note")]
+        public string Note { get; set; }
+        [JsonPropertyName("stable_viewers")]
+        public int StableViewers { get; set; }
+        [JsonPropertyName("unstable_total")]
+        public int UnstableTotal { get; set; }
+        [JsonPropertyName("supporting")]
+        public UnstableSupporting Supporting { get; set; }
+        [JsonPropertyName("unstable_by_cause")]
+        public UnstableByCause UnstableByCause { get; set; }
+        [JsonPropertyName("stable_pct")]
+        public double? StablePct { get; set; }
     }
 
     public class UpdateActivitiesPartialBatchRequest
