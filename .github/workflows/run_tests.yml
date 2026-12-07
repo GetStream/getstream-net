@@ -16,7 +16,7 @@ permissions:
 jobs:
   build-and-test:
     name: 🧪 Build & test
-    runs-on: { group: github-public-amd64 }
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
 
     steps:
