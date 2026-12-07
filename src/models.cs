@@ -6480,6 +6480,8 @@ namespace GetStream.Models
         public double? AvgUserRating { get; set; }
         [JsonPropertyName("call_event_count")]
         public int? CallEventCount { get; set; }
+        [JsonPropertyName("cq_grade")]
+        public string? CqGrade { get; set; }
         [JsonPropertyName("cq_score")]
         public int? CqScore { get; set; }
         [JsonPropertyName("max_freezes_duration_ms")]
@@ -6502,6 +6504,8 @@ namespace GetStream.Models
         public string? Browser { get; set; }
         [JsonPropertyName("browser_version")]
         public string? BrowserVersion { get; set; }
+        [JsonPropertyName("cq_grade")]
+        public string? CqGrade { get; set; }
         [JsonPropertyName("cq_score")]
         public int? CqScore { get; set; }
         [JsonPropertyName("current_ip")]
@@ -6584,6 +6588,8 @@ namespace GetStream.Models
         public DateTime? CreatedAt { get; set; }
         [JsonPropertyName("min_user_rating")]
         public int? MinUserRating { get; set; }
+        [JsonPropertyName("quality_grade")]
+        public string? QualityGrade { get; set; }
         [JsonPropertyName("quality_score")]
         public int? QualityScore { get; set; }
     }
@@ -26707,6 +26713,8 @@ namespace GetStream.Models
 
     public class QualityScoreReport
     {
+        [JsonPropertyName("scheme")]
+        public string Scheme { get; set; }
         [JsonPropertyName("histogram")]
         public List<ReportByHistogramBucket> Histogram { get; set; }
     }
