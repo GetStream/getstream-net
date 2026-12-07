@@ -2788,6 +2788,11 @@ namespace GetStream.Models
         public bool ModerationAudioCallModerationEnabled { get; set; }
         [JsonPropertyName("moderation_enabled")]
         public bool ModerationEnabled { get; set; }
+        /// <summary>
+        /// The app's stored keyframe video moderation setting. Deprecated: no longer affects video moderation; keyframe runs wherever the shard has a keyframe worker, AWS Rekognition elsewhere
+        /// <para>Deprecated.</para>
+        /// </summary>
+        [Obsolete]
         [JsonPropertyName("moderation_keyframe_video_enabled")]
         public bool ModerationKeyframeVideoEnabled { get; set; }
         [JsonPropertyName("moderation_llm_configurability_enabled")]
