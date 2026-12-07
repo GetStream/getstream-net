@@ -35630,6 +35630,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("duration")]
         public string Duration { get; set; }
+        /// <summary>
+        /// Represents any chat message
+        /// </summary>
+        [JsonPropertyName("message")]
+        public MessageResponse Message { get; set; }
     }
 
     public class TranscriptLanguageResponse
