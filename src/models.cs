@@ -3865,6 +3865,11 @@ namespace GetStream.Models
         [JsonPropertyName("delete_reactions")]
         public bool? DeleteReactions { get; set; }
         /// <summary>
+        /// Feed where the ban applies, in group:id format. Cannot be combined with channel scope, shadow, IP bans or message/reaction deletion.
+        /// </summary>
+        [JsonPropertyName("feed_fid")]
+        public string? FeedFid { get; set; }
+        /// <summary>
         /// Whether to ban the user's IP address
         /// </summary>
         [JsonPropertyName("ip_ban")]
@@ -4529,6 +4534,8 @@ namespace GetStream.Models
         public PoorByCause PoorViewersByCause { get; set; }
         [JsonPropertyName("broadcasts_with_screenshare")]
         public int? BroadcastsWithScreenshare { get; set; }
+        [JsonPropertyName("received_resolution")]
+        public RollupReceivedResolution? ReceivedResolution { get; set; }
     }
 
     public class BroadcastDigest
@@ -4553,6 +4560,8 @@ namespace GetStream.Models
         public SourceHealth Source { get; set; }
         [JsonPropertyName("viewers")]
         public ViewerBehavior Viewers { get; set; }
+        [JsonPropertyName("received_resolution")]
+        public ReceivedResolution? ReceivedResolution { get; set; }
     }
 
     public class BroadcastInfo
@@ -6538,7 +6547,7 @@ namespace GetStream.Models
         [JsonPropertyName("counts")]
         public CallStatsParticipantCounts Counts { get; set; }
         /// <summary>
-        /// The type of event, "call.report_ready" in this case
+        /// The type of event, "call.stats_report_ready" in this case
         /// </summary>
         [JsonPropertyName("type")]
         public string Type { get; set; }
@@ -14876,6 +14885,50 @@ namespace GetStream.Models
         }
     }
 
+    public class FeedBanResponse
+    {
+        /// <summary>
+        /// Time the ban was first created
+        /// </summary>
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// Feed where the ban applies, in group:id format
+        /// </summary>
+        [JsonPropertyName("feed_fid")]
+        public string FeedFid { get; set; }
+        /// <summary>
+        /// Explanation for the ban
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string Reason { get; set; }
+        /// <summary>
+        /// ID of the banned user
+        /// </summary>
+        [JsonPropertyName("target_user_id")]
+        public string TargetUserID { get; set; }
+        /// <summary>
+        /// ID of the moderator who issued the ban, when available
+        /// </summary>
+        [JsonPropertyName("created_by_id")]
+        public string? CreatedByID { get; set; }
+        /// <summary>
+        /// Ban expiry time. Absent for permanent bans.
+        /// </summary>
+        [JsonPropertyName("expires")]
+        public DateTime? Expires { get; set; }
+        /// <summary>
+        /// User response object
+        /// </summary>
+        [JsonPropertyName("created_by")]
+        public UserResponse? CreatedBy { get; set; }
+        /// <summary>
+        /// User response object
+        /// </summary>
+        [JsonPropertyName("user")]
+        public UserResponse? User { get; set; }
+    }
+
     public class FeedCreatedEvent
     {
         /// <summary>
@@ -15361,6 +15414,7 @@ namespace GetStream.Models
         public static readonly FeedOwnCapability ADD_ACTIVITY_REACTION = new("add-activity-reaction");
         public static readonly FeedOwnCapability ADD_COMMENT = new("add-comment");
         public static readonly FeedOwnCapability ADD_COMMENT_REACTION = new("add-comment-reaction");
+        public static readonly FeedOwnCapability BAN_FEED_MEMBER = new("ban-feed-member");
         public static readonly FeedOwnCapability CREATE_FEED = new("create-feed");
         public static readonly FeedOwnCapability DELETE_ANY_ACTIVITY = new("delete-any-activity");
         public static readonly FeedOwnCapability DELETE_ANY_COMMENT = new("delete-any-comment");
@@ -27785,6 +27839,56 @@ namespace GetStream.Models
         public string? Prev { get; set; }
     }
 
+    public class QueryFeedBansRequest
+    {
+        /// <summary>
+        /// Include expired bans in addition to active bans. Defaults to false.
+        /// </summary>
+        [JsonPropertyName("include_expired")]
+        public bool? IncludeExpired { get; set; }
+        /// <summary>
+        /// Page size. Defaults to 25; maximum 100.
+        /// </summary>
+        [JsonPropertyName("limit")]
+        public int? Limit { get; set; }
+        /// <summary>
+        /// Cursor for the next page
+        /// </summary>
+        [JsonPropertyName("next")]
+        public string? Next { get; set; }
+        /// <summary>
+        /// Cursor for the previous page
+        /// </summary>
+        [JsonPropertyName("prev")]
+        public string? Prev { get; set; }
+        /// <summary>
+        /// Optionally restrict results to this exact user ID
+        /// </summary>
+        [JsonPropertyName("target_user_id")]
+        public string? TargetUserID { get; set; }
+    }
+
+    public class QueryFeedBansResponse
+    {
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+        /// <summary>
+        /// Feed bans matching the query
+        /// </summary>
+        [JsonPropertyName("bans")]
+        public List<FeedBanResponse> Bans { get; set; }
+        /// <summary>
+        /// Cursor for the next page
+        /// </summary>
+        [JsonPropertyName("next")]
+        public string? Next { get; set; }
+        /// <summary>
+        /// Cursor for the previous page
+        /// </summary>
+        [JsonPropertyName("prev")]
+        public string? Prev { get; set; }
+    }
+
     public class QueryFeedMembersRequest
     {
         [JsonPropertyName("limit")]
@@ -30106,6 +30210,34 @@ namespace GetStream.Models
         public bool? SoftUnread { get; set; }
     }
 
+    public class ReceivedResolution
+    {
+        [JsonPropertyName("note")]
+        public string Note { get; set; }
+        [JsonPropertyName("coverage")]
+        public ReceivedResolutionCoverage Coverage { get; set; }
+        [JsonPropertyName("publisher_seconds_by_tier")]
+        public Dictionary<string, int> PublisherSecondsByTier { get; set; }
+        [JsonPropertyName("viewer_bytes_by_tier")]
+        public Dictionary<string, int> ViewerBytesByTier { get; set; }
+        [JsonPropertyName("viewer_seconds_by_tier")]
+        public Dictionary<string, int> ViewerSecondsByTier { get; set; }
+        [JsonPropertyName("viewers_by_max_tier")]
+        public Dictionary<string, int> ViewersByMaxTier { get; set; }
+    }
+
+    public class ReceivedResolutionCoverage
+    {
+        [JsonPropertyName("sfus")]
+        public int Sfus { get; set; }
+        [JsonPropertyName("usage_reports_found")]
+        public bool UsageReportsFound { get; set; }
+        [JsonPropertyName("user_sessions")]
+        public int UserSessions { get; set; }
+        [JsonPropertyName("absent_reason")]
+        public string? AbsentReason { get; set; }
+    }
+
     public class RecordSettings
     {
         [JsonPropertyName("mode")]
@@ -31330,6 +31462,18 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("scopes")]
         public List<string> Scopes { get; set; }
+    }
+
+    public class RollupReceivedResolution
+    {
+        [JsonPropertyName("broadcasts_total")]
+        public int BroadcastsTotal { get; set; }
+        [JsonPropertyName("broadcasts_with_usage")]
+        public int BroadcastsWithUsage { get; set; }
+        [JsonPropertyName("note")]
+        public string Note { get; set; }
+        [JsonPropertyName("viewer_seconds_by_tier")]
+        public Dictionary<string, int> ViewerSecondsByTier { get; set; }
     }
 
     public class RuleBuilderAction
@@ -35486,6 +35630,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("duration")]
         public string Duration { get; set; }
+        /// <summary>
+        /// Represents any chat message
+        /// </summary>
+        [JsonPropertyName("message")]
+        public MessageResponse Message { get; set; }
     }
 
     public class TranscriptLanguageResponse

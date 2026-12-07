@@ -1,7 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using System.IdentityModel.Tokens.Jwt;
-using Microsoft.IdentityModel.Tokens;
 using Microsoft.Extensions.Logging;
 using System.Globalization;
 using System.IO;
@@ -15,7 +13,7 @@ namespace GetStream
 {
     public class BaseClient : IClient
     {
-        private const string VersionName = "17.1.0"; // x-release-please-version
+        private const string VersionName = "17.2.0"; // x-release-please-version
         private static readonly string VersionHeader = $"getstream-net-{VersionName}";
 
         private readonly HttpClient _httpClient;
@@ -472,32 +470,25 @@ namespace GetStream
             if (string.IsNullOrEmpty(userId))
                 throw new ArgumentException("User ID cannot be null or empty.", nameof(userId));
 
-            return CreateJwtToken(new SecurityTokenDescriptor
-            {
-                Claims = new Dictionary<string, object> { { "user_id", userId } },
-                IssuedAt = DateTime.UtcNow.AddSeconds(-5),
-                NotBefore = DateTime.UtcNow.AddSeconds(-5),
-                Expires = DateTime.UtcNow.Add(expiration ?? TimeSpan.FromHours(1)),
-            });
+            return CreateJwtToken(expiration ?? TimeSpan.FromHours(1), new Dictionary<string, object> { { "user_id", userId } });
         }
 
         private string GenerateServerSideToken()
         {
-            return CreateJwtToken(new SecurityTokenDescriptor
-            {
-                Subject = new System.Security.Claims.ClaimsIdentity(),
-                IssuedAt = DateTime.UtcNow.AddSeconds(-5),
-                NotBefore = DateTime.UtcNow.AddSeconds(-5),
-                Expires = DateTime.UtcNow.AddHours(1),
-            });
+            return CreateJwtToken(TimeSpan.FromHours(1), new Dictionary<string, object>());
         }
 
-        private string CreateJwtToken(SecurityTokenDescriptor descriptor)
+        // Signed by hand: the IdentityModel handler refuses HS256 keys shorter than 32 bytes, and the API accepts any app secret.
+        private string CreateJwtToken(TimeSpan lifetime, Dictionary<string, object> claims)
         {
-            var tokenHandler = new JwtSecurityTokenHandler();
-            var key = Encoding.UTF8.GetBytes(ApiSecret);
-            descriptor.SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature);
-            return tokenHandler.WriteToken(tokenHandler.CreateToken(descriptor));
+            var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            claims["iat"] = now - 5;
+            claims["nbf"] = now - 5;
+            claims["exp"] = now + (long)lifetime.TotalSeconds;
+            static string Base64Url(byte[] bytes) => Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+            var unsigned = Base64Url(Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}")) + "." + Base64Url(JsonSerializer.SerializeToUtf8Bytes(claims));
+            using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes(ApiSecret));
+            return unsigned + "." + Base64Url(hmac.ComputeHash(Encoding.ASCII.GetBytes(unsigned)));
         }
 
         /// <summary>

@@ -74,6 +74,18 @@ namespace GetStream.Tests
         }
 
         [Test]
+        public void CreateUserToken_ShortSecret_SignsWithHmacSha256()
+        {
+            var token = new StreamClient(TestApiKey, "short").CreateUserToken("john");
+            var parts = token.Split('.');
+            using var hmac = new System.Security.Cryptography.HMACSHA256(Encoding.UTF8.GetBytes("short"));
+            var expected = Base64UrlEncoder.Encode(hmac.ComputeHash(Encoding.ASCII.GetBytes(parts[0] + "." + parts[1])));
+
+            Assert.That(parts[2], Is.EqualTo(expected));
+            Assert.That(_tokenHandler.ReadJwtToken(token).Payload["user_id"], Is.EqualTo("john"));
+        }
+
+        [Test]
         public void CreateUserToken_DifferentUsers_ProduceDifferentTokens()
         {
             var token1 = _client.CreateUserToken("alice");

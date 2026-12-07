@@ -4,6 +4,31 @@ This is the official .NET SDK for GetStream's Feeds API.
 
 For detailed setup instructions, see [Example](samples/ConsoleApp/Program.cs).
 
+## Current version
+
+**v17** is the current major version of the `getstream-net` package. The latest release is on the [releases page](https://github.com/GetStream/getstream-net/releases). Docs: [Chat](https://getstream.io/chat/docs/dotnet-csharp/), [Video](https://getstream.io/video/docs/api/), [Feeds](https://getstream.io/activity-feeds/docs/dotnet-csharp/) and [Moderation](https://getstream.io/moderation/docs/dotnet-csharp/).
+
+## Build with AI coding agents
+
+Stream's [agent skills](https://getstream.io/agent-skills/docs/installation/) give AI coding agents such as Claude Code, Cursor and Codex current knowledge of Stream's SDKs and docs. Install the Stream CLI and the skills:
+
+```bash
+curl -fsSL https://getstream.io/cli.sh | bash
+getstream init
+```
+
+Then ask the `/stream` skill, for example:
+
+```
+/stream how do I create a user token with the .NET SDK?
+```
+
+To let your agent look up Stream API endpoints and query your Stream apps, add [Stream's MCP server](https://getstream.io/cli/docs/mcp/). In Claude Code:
+
+```bash
+claude mcp add --transport http stream https://mcp.getstream.io/mcp
+```
+
 ## Upgrading from v16?
 
 See [v16 → v17](MIGRATION_v16_to_v17.md). HTTP JSON for API fields is unchanged. `string` fields became enum structs. Campaign responses, removed request types, and `DateTime` JSON changed.
@@ -14,6 +39,8 @@ If you are coming from [`stream-chat-net`](https://github.com/GetStream/stream-c
 side-by-side code examples for every common Chat use case.
 
 See the [Migration Guide](docs/migration-from-stream-chat-net/README.md).
+
+✨ With an AI coding agent, the `/stream-backend` skill ports your integration call by call: it inventories every legacy call site, keeps behavior identical where it can, and lists by file and line the calls that change or need your decision, for you to review before you ship. It comes with the [agent skills](#build-with-ai-coding-agents). See [stream-backend](https://github.com/GetStream/agent-skills/tree/main/skills/stream-backend).
 
 ## Environment Setup
 
