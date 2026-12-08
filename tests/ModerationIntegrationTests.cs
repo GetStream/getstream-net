@@ -524,6 +524,24 @@ namespace GetStream.Tests
                 }
             }
 
+            if (_createdUserIds.Count > 0)
+            {
+                try
+                {
+                    await _client.DeleteUsersAsync(new DeleteUsersRequest
+                    {
+                        UserIds = _createdUserIds,
+                        User = "hard",
+                        Messages = "hard",
+                        Conversations = "hard"
+                    });
+                }
+                catch (Exception ex)
+                {
+                    Console.WriteLine($"Warning: Failed to cleanup users: {ex.Message}");
+                }
+            }
+
             Console.WriteLine("🧹 Moderation cleanup completed");
         }
     }
