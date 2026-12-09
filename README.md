@@ -1,6 +1,6 @@
 # GetStream .NET SDK
 
-This is the official .NET SDK for GetStream's Feeds API.
+This is the official .NET server-side SDK for Stream Chat, Video, Activity Feeds and Moderation.
 
 For detailed setup instructions, see [Example](samples/ConsoleApp/Program.cs).
 
@@ -81,6 +81,38 @@ CI follows the same split:
 | Pull request | format check, both builds, `make test`, package build | yes, `🧪 Tests` |
 | Daily at 13:00 UTC | `make test-integration` | no, a red run opens an issue |
 | Release PR merged | nothing on the default branch, the unit lane on `N.x` | `N.x` only |
+
+## Moderate content
+
+Stream Moderation is a standalone product: it checks content from any app, such as posts, comments, profiles or reviews, and does not need Stream Chat. Send the content with your own `EntityType` and the key of a [policy](https://getstream.io/moderation/docs/dotnet-csharp/configuration/policies/) you created in the dashboard:
+
+```csharp
+using GetStream;
+using GetStream.Models;
+
+// Reads STREAM_API_KEY and STREAM_API_SECRET from the environment or a .env file
+var moderation = new ClientBuilder().BuildModerationClient();
+
+var response = await moderation.CheckAsync(new CheckRequest
+{
+    EntityType = "forum:post", // your own content type
+    EntityID = "post-123",
+    EntityCreatorID = "user-42",
+    ConfigKey = "custom:my-policy",
+    ModerationPayload = new ModerationPayload
+    {
+        Texts = new List<string> { "I will hurt you, you idiot" },
+    },
+});
+
+// "keep", "flag" (needs review) or "remove"
+if (response.Data!.RecommendedAction != "keep")
+{
+    // hide or hold the post; it is also in the review queue on the dashboard
+}
+```
+
+See the [Moderation getting started guide](https://getstream.io/moderation/docs/dotnet-csharp/) and the [Check API docs](https://getstream.io/moderation/docs/dotnet-csharp/content-moderation/check/).
 
 ## Structure
 
