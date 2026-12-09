@@ -6525,12 +6525,16 @@ namespace GetStream.Models
         public int? CqScore { get; set; }
         [JsonPropertyName("cq_stable_pct")]
         public int? CqStablePct { get; set; }
+        [JsonPropertyName("failed_join_attempts")]
+        public int? FailedJoinAttempts { get; set; }
         [JsonPropertyName("max_freezes_duration_ms")]
         public int? MaxFreezesDurationMs { get; set; }
         [JsonPropertyName("min_user_rating")]
         public int? MinUserRating { get; set; }
         [JsonPropertyName("total_participant_duration")]
         public int? TotalParticipantDuration { get; set; }
+        [JsonPropertyName("users_failed_to_join")]
+        public int? UsersFailedToJoin { get; set; }
         [JsonPropertyName("cq_affected_by")]
         public List<string> CqAffectedBy { get; set; }
     }
@@ -11804,6 +11808,11 @@ namespace GetStream.Models
         [JsonPropertyName("hardware_id")]
         public string? HardwareID { get; set; }
         /// <summary>
+        /// What 'id' holds for a firebase device: 'token' (an FCM registration token, the default) or 'fid' (a Firebase Installation ID). Only firebase push providers accept 'fid'. When omitted on re-registration, the stored value is kept.
+        /// </summary>
+        [JsonPropertyName("id_type")]
+        public string? IDType { get; set; }
+        /// <summary>
         /// Push provider name
         /// </summary>
         [JsonPropertyName("push_provider_name")]
@@ -12988,6 +12997,9 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("hard_delete")]
         public bool? HardDelete { get; set; }
+        /// <summary>
+        /// Server-side only. The user the delete is made for (user.id works too; if both are set they must match). A soft delete records this user as the deleter, so they can restore the activities client-side; without it, no client can restore a server-side delete.
+        /// </summary>
         [JsonPropertyName("user_id")]
         public string? UserID { get; set; }
         /// <summary>
@@ -13908,6 +13920,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("hardware_id")]
         public string? HardwareID { get; set; }
+        /// <summary>
+        /// What 'id' holds for a firebase device: 'token' (an FCM registration token) or 'fid' (a Firebase Installation ID). Omitted means 'token'.
+        /// </summary>
+        [JsonPropertyName("id_type")]
+        public string? IDType { get; set; }
         /// <summary>
         /// Push provider name
         /// </summary>
