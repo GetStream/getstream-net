@@ -45,7 +45,7 @@ test-endpoints: check-env build
 
 # Run the tests that talk to a live Stream app
 test-integration: check-env build
-	$(DOTNET) test $(TEST_PROJECT) --configuration $(CONFIGURATION) --filter "TestCategory=Integration" -- RunConfiguration.TreatNoTestsAsError=true
+	$(DOTNET) test $(TEST_PROJECT) --configuration $(CONFIGURATION) --filter "TestCategory=Integration" $(TEST_ARGS) -- RunConfiguration.TreatNoTestsAsError=true
 
 # Run sample app
 sample: check-env build

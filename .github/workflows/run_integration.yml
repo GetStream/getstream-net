@@ -23,6 +23,8 @@ jobs:
     steps:
     - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       with:
+        # route_gate.py dates each route by the commit that added it.
+        fetch-depth: 0
         persist-credentials: false
 
     - name: Setup .NET
@@ -43,4 +45,11 @@ jobs:
         STREAM_API_KEY: ${{ vars.STREAM_API_KEY }}
         STREAM_API_SECRET: ${{ secrets.STREAM_API_SECRET }}
         CONFIGURATION: Release
-      run: make test-integration
+        # Regional edges learn new routes at different times; pin one so results are stable.
+        STREAM_BASE_URL: https://chat-edge-us-east4-ce1.gcp.stream-io-api.com
+      run: |
+        set +e
+        make test-integration TEST_ARGS='--logger "trx;LogFileName=integration.trx" --results-directory TestResults'
+        status=$?
+        set -e
+        if [ "$status" -ne 0 ]; then python3 -I .github/scripts/route_gate.py TestResults/integration.trx; fi
