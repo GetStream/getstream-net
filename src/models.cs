@@ -18327,6 +18327,8 @@ namespace GetStream.Models
         public DateTime UpdatedAt { get; set; }
         [JsonPropertyName("settings")]
         public ImportV2TaskSettings Settings { get; set; }
+        [JsonPropertyName("validation_errors")]
+        public List<ImportV2FileValidationErrors> ValidationErrors { get; set; }
         [JsonPropertyName("result")]
         public object Result { get; set; }
     }
@@ -19552,6 +19554,30 @@ namespace GetStream.Models
         public string PrevState { get; set; }
     }
 
+    public class ImportV2FileValidationErrors
+    {
+        /// <summary>
+        /// Path of the file in the import source
+        /// </summary>
+        [JsonPropertyName("file")]
+        public string File { get; set; }
+        /// <summary>
+        /// Validation of the file stopped early, or its failures were too many to summarise in full, so the file may hold more failing rows than total
+        /// </summary>
+        [JsonPropertyName("stopped_early")]
+        public bool StoppedEarly { get; set; }
+        /// <summary>
+        /// Number of failing rows recorded for the file
+        /// </summary>
+        [JsonPropertyName("total")]
+        public int Total { get; set; }
+        /// <summary>
+        /// One entry per distinct reason, in order of first failing line. At most 50 reasons are listed per import, so a file can have total > 0 and no entries
+        /// </summary>
+        [JsonPropertyName("errors")]
+        public List<ImportV2ValidationError> Errors { get; set; }
+    }
+
     public class ImportV2TaskItem
     {
         [JsonPropertyName("app_pk")]
@@ -19568,6 +19594,8 @@ namespace GetStream.Models
         public DateTime UpdatedAt { get; set; }
         [JsonPropertyName("settings")]
         public ImportV2TaskSettings Settings { get; set; }
+        [JsonPropertyName("validation_errors")]
+        public List<ImportV2FileValidationErrors> ValidationErrors { get; set; }
         [JsonPropertyName("result")]
         public object Result { get; set; }
     }
@@ -19601,6 +19629,30 @@ namespace GetStream.Models
         public string? Dir { get; set; }
         [JsonPropertyName("region")]
         public string? Region { get; set; }
+    }
+
+    public class ImportV2ValidationError
+    {
+        /// <summary>
+        /// Number of failures with this reason, including those not listed in lines
+        /// </summary>
+        [JsonPropertyName("count")]
+        public int Count { get; set; }
+        /// <summary>
+        /// Why the rows failed
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string Reason { get; set; }
+        /// <summary>
+        /// 1-based file lines that failed with this reason, at most 100. Empty when the whole file failed
+        /// </summary>
+        [JsonPropertyName("lines")]
+        public List<int> Lines { get; set; }
+        /// <summary>
+        /// Type of the failing rows, e.g. user or activity. Empty when the whole file failed
+        /// </summary>
+        [JsonPropertyName("item_type")]
+        public string? ItemType { get; set; }
     }
 
     public class Incident
