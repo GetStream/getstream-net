@@ -6525,12 +6525,16 @@ namespace GetStream.Models
         public int? CqScore { get; set; }
         [JsonPropertyName("cq_stable_pct")]
         public int? CqStablePct { get; set; }
+        [JsonPropertyName("failed_join_attempts")]
+        public int? FailedJoinAttempts { get; set; }
         [JsonPropertyName("max_freezes_duration_ms")]
         public int? MaxFreezesDurationMs { get; set; }
         [JsonPropertyName("min_user_rating")]
         public int? MinUserRating { get; set; }
         [JsonPropertyName("total_participant_duration")]
         public int? TotalParticipantDuration { get; set; }
+        [JsonPropertyName("users_failed_to_join")]
+        public int? UsersFailedToJoin { get; set; }
         [JsonPropertyName("cq_affected_by")]
         public List<string> CqAffectedBy { get; set; }
     }
@@ -11804,6 +11808,11 @@ namespace GetStream.Models
         [JsonPropertyName("hardware_id")]
         public string? HardwareID { get; set; }
         /// <summary>
+        /// What 'id' holds for a firebase device: 'token' (an FCM registration token, the default) or 'fid' (a Firebase Installation ID). Only firebase push providers accept 'fid'. When omitted on re-registration, the stored value is kept.
+        /// </summary>
+        [JsonPropertyName("id_type")]
+        public string? IDType { get; set; }
+        /// <summary>
         /// Push provider name
         /// </summary>
         [JsonPropertyName("push_provider_name")]
@@ -12988,6 +12997,9 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("hard_delete")]
         public bool? HardDelete { get; set; }
+        /// <summary>
+        /// Server-side only. The user the delete is made for (user.id works too; if both are set they must match). A soft delete records this user as the deleter, so they can restore the activities client-side; without it, no client can restore a server-side delete.
+        /// </summary>
         [JsonPropertyName("user_id")]
         public string? UserID { get; set; }
         /// <summary>
@@ -13909,6 +13921,11 @@ namespace GetStream.Models
         [JsonPropertyName("hardware_id")]
         public string? HardwareID { get; set; }
         /// <summary>
+        /// What 'id' holds for a firebase device: 'token' (an FCM registration token) or 'fid' (a Firebase Installation ID). Omitted means 'token'.
+        /// </summary>
+        [JsonPropertyName("id_type")]
+        public string? IDType { get; set; }
+        /// <summary>
         /// Push provider name
         /// </summary>
         [JsonPropertyName("push_provider_name")]
@@ -14627,6 +14644,8 @@ namespace GetStream.Models
         public DateTime? UpdatedAt { get; set; }
         [JsonPropertyName("webhook_url")]
         public string? WebhookUrl { get; set; }
+        [JsonPropertyName("channel_types")]
+        public List<string> ChannelTypes { get; set; }
         [JsonPropertyName("event_types")]
         public List<string> EventTypes { get; set; }
         [JsonPropertyName("callback")]
@@ -18308,6 +18327,8 @@ namespace GetStream.Models
         public DateTime UpdatedAt { get; set; }
         [JsonPropertyName("settings")]
         public ImportV2TaskSettings Settings { get; set; }
+        [JsonPropertyName("validation_errors")]
+        public List<ImportV2FileValidationErrors> ValidationErrors { get; set; }
         [JsonPropertyName("result")]
         public object Result { get; set; }
     }
@@ -19533,6 +19554,30 @@ namespace GetStream.Models
         public string PrevState { get; set; }
     }
 
+    public class ImportV2FileValidationErrors
+    {
+        /// <summary>
+        /// Path of the file in the import source
+        /// </summary>
+        [JsonPropertyName("file")]
+        public string File { get; set; }
+        /// <summary>
+        /// Validation of the file stopped early, or its failures were too many to summarise in full, so the file may hold more failing rows than total
+        /// </summary>
+        [JsonPropertyName("stopped_early")]
+        public bool StoppedEarly { get; set; }
+        /// <summary>
+        /// Number of failing rows recorded for the file
+        /// </summary>
+        [JsonPropertyName("total")]
+        public int Total { get; set; }
+        /// <summary>
+        /// One entry per distinct reason, in order of first failing line. At most 50 reasons are listed per import, so a file can have total > 0 and no entries
+        /// </summary>
+        [JsonPropertyName("errors")]
+        public List<ImportV2ValidationError> Errors { get; set; }
+    }
+
     public class ImportV2TaskItem
     {
         [JsonPropertyName("app_pk")]
@@ -19549,6 +19594,8 @@ namespace GetStream.Models
         public DateTime UpdatedAt { get; set; }
         [JsonPropertyName("settings")]
         public ImportV2TaskSettings Settings { get; set; }
+        [JsonPropertyName("validation_errors")]
+        public List<ImportV2FileValidationErrors> ValidationErrors { get; set; }
         [JsonPropertyName("result")]
         public object Result { get; set; }
     }
@@ -19582,6 +19629,30 @@ namespace GetStream.Models
         public string? Dir { get; set; }
         [JsonPropertyName("region")]
         public string? Region { get; set; }
+    }
+
+    public class ImportV2ValidationError
+    {
+        /// <summary>
+        /// Number of failures with this reason, including those not listed in lines
+        /// </summary>
+        [JsonPropertyName("count")]
+        public int Count { get; set; }
+        /// <summary>
+        /// Why the rows failed
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string Reason { get; set; }
+        /// <summary>
+        /// 1-based file lines that failed with this reason, at most 100. Empty when the whole file failed
+        /// </summary>
+        [JsonPropertyName("lines")]
+        public List<int> Lines { get; set; }
+        /// <summary>
+        /// Type of the failing rows, e.g. user or activity. Empty when the whole file failed
+        /// </summary>
+        [JsonPropertyName("item_type")]
+        public string? ItemType { get; set; }
     }
 
     public class Incident
@@ -33244,10 +33315,20 @@ namespace GetStream.Models
     public class SearchAllRequest
     {
         /// <summary>
+        /// Also match the query as a prefix of a member's name, so a channel without a name, such as a one-to-one conversation, can be found by who is in it. Any member's name counts, the caller's included. Defaults to false
+        /// </summary>
+        [JsonPropertyName("channels_match_member_names")]
+        public bool? ChannelsMatchMemberNames { get; set; }
+        /// <summary>
         /// Number of results per section, 1-30. Defaults to 10. Applies to every requested section; there is no per-section limit
         /// </summary>
         [JsonPropertyName("limit")]
         public int? Limit { get; set; }
+        /// <summary>
+        /// Include the first members of each result's channel, oldest first, the same members the channels section returns. Defaults to false, which returns each result's channel without members
+        /// </summary>
+        [JsonPropertyName("messages_include_members")]
+        public bool? MessagesIncludeMembers { get; set; }
         /// <summary>
         /// Free-text search phrase, 1-80 characters after trimming whitespace. Required. Matched as a prefix of a user's name or username and of a channel's name, and as full-text against message text
         /// </summary>

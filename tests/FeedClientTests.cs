@@ -23,7 +23,7 @@ namespace GetStream.Tests
                         "sara", new UserRequest
                         {
                             ID = "sara",
-                            Name = "Sara Connor",
+                            Name = "Sara Connor " + Guid.NewGuid().ToString("N")[..8],
                         }
                     }
                 }

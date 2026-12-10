@@ -2414,6 +2414,21 @@ namespace GetStream.Tests
                 }
             }
 
+            try
+            {
+                await _client.DeleteUsersAsync(new DeleteUsersRequest
+                {
+                    UserIds = new List<string> { _testUserId, _testUserId2, _testUserId3 },
+                    User = "hard",
+                    Messages = "hard",
+                    Conversations = "hard"
+                });
+            }
+            catch (Exception e)
+            {
+                Console.WriteLine($"Warning: Failed to cleanup users: {e.Message}");
+            }
+
             Console.WriteLine("✅ Cleanup completed");
         }
     }
