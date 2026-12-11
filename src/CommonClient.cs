@@ -353,6 +353,17 @@ namespace GetStream
 
             return result;
         }
+        public async Task<StreamResponse<CreateGuestResponse>> RefreshGuestAsync(RefreshGuestRequest? request = null,
+            CancellationToken cancellationToken = default)
+        {
+
+            var result = await MakeRequestAsync<RefreshGuestRequest, CreateGuestResponse>(
+                "POST",
+                "/api/v2/guest/refresh", null, request ?? new RefreshGuestRequest(), null,
+                cancellationToken);
+
+            return result;
+        }
         public async Task<StreamResponse<GetHookEventsResponse>> GetHookEventsAsync(object request = null,
             CancellationToken cancellationToken = default)
         {
