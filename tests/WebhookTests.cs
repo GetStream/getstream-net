@@ -1474,6 +1474,14 @@ namespace GetStream.Tests
         }
 
         [Test]
+        public void ParseWebhookEvent_RetentionChannelsDeleted_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"retention.channels.deleted\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<RetentionChannelsDeletedEvent>());
+        }
+
+        [Test]
         public void ParseWebhookEvent_ReviewQueueItemNew_ReturnsCorrectType()
         {
             var payload = "{\"type\":\"review_queue_item.new\"}";

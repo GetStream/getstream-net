@@ -190,6 +190,7 @@ namespace GetStream
         public const string ReminderCreated = "reminder.created";
         public const string ReminderDeleted = "reminder.deleted";
         public const string ReminderUpdated = "reminder.updated";
+        public const string RetentionChannelsDeleted = "retention.channels.deleted";
         public const string ReviewQueueItemNew = "review_queue_item.new";
         public const string ReviewQueueItemUpdated = "review_queue_item.updated";
         public const string ScheduledMessageFailed = "scheduled_message.failed";
@@ -485,6 +486,7 @@ namespace GetStream
                 "reminder.created" => typeof(ReminderCreatedEvent),
                 "reminder.deleted" => typeof(ReminderDeletedEvent),
                 "reminder.updated" => typeof(ReminderUpdatedEvent),
+                "retention.channels.deleted" => typeof(RetentionChannelsDeletedEvent),
                 "review_queue_item.new" => typeof(ReviewQueueItemNewEvent),
                 "review_queue_item.updated" => typeof(ReviewQueueItemUpdatedEvent),
                 "scheduled_message.failed" => typeof(ScheduledMessageFailedEvent),

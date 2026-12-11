@@ -8792,6 +8792,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("team")]
         public string? Team { get; set; }
+        /// <summary>
+        /// The channel's merged hidden created_at ranges after the rewind, every earlier rewind's included, sorted by `from`, at most 100. `to` is always hidden, `from` only when `from_inclusive` is true. Ranges only grow and events can arrive out of order, so union them with the ranges already held
+        /// </summary>
+        [JsonPropertyName("hidden_ranges")]
+        public List<HiddenRangeResponse> HiddenRanges { get; set; }
         [JsonPropertyName("channel_custom")]
         public object ChannelCustom { get; set; }
         [JsonPropertyName("user")]
@@ -18920,6 +18925,8 @@ namespace GetStream.Models
         public List<RetentionPolicy> Policies { get; set; }
         [JsonPropertyName("channel_type_rules")]
         public List<ChannelTypeRuleResponse> ChannelTypeRules { get; set; }
+        [JsonPropertyName("old_messages_channel_type_rules")]
+        public List<ChannelTypeRuleResponse> OldMessagesChannelTypeRules { get; set; }
     }
 
     public class GetRetentionPolicyRunsRequest
@@ -19273,6 +19280,25 @@ namespace GetStream.Models
         public List<ActionSequence> ActionSequences { get; set; }
         [JsonPropertyName("harm_types")]
         public List<string> HarmTypes { get; set; }
+    }
+
+    public class HiddenRangeResponse
+    {
+        /// <summary>
+        /// Lower bound: the created_at of the message a rewind rewound to. Hidden only when `from_inclusive` is true
+        /// </summary>
+        [JsonPropertyName("from")]
+        public DateTime From { get; set; }
+        /// <summary>
+        /// Whether a message created exactly at `from` is hidden too
+        /// </summary>
+        [JsonPropertyName("from_inclusive")]
+        public bool FromInclusive { get; set; }
+        /// <summary>
+        /// Upper bound, always hidden: a message created after it is visible
+        /// </summary>
+        [JsonPropertyName("to")]
+        public DateTime To { get; set; }
     }
 
     public class HideChannelRequest
@@ -30498,6 +30524,15 @@ namespace GetStream.Models
         }
     }
 
+    public class RefreshGuestRequest
+    {
+        /// <summary>
+        /// Previous guest access token (may also be supplied in the Authorization header)
+        /// </summary>
+        [JsonPropertyName("token")]
+        public string? Token { get; set; }
+    }
+
     public class RejectAppealRequestPayload
     {
         /// <summary>
@@ -31039,6 +31074,68 @@ namespace GetStream.Models
         }
     }
 
+    public class RetentionChannelsDeletedEvent
+    {
+        /// <summary>
+        /// Date/time of creation
+        /// </summary>
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// The retention policy run that deleted the channels, e.g. inactive-channels or inactive-channels@type:messaging
+        /// </summary>
+        [JsonPropertyName("policy")]
+        public string Policy { get; set; }
+        /// <summary>
+        /// The channels the batch deleted
+        /// </summary>
+        [JsonPropertyName("channels")]
+        public List<RetentionDeletedChannel> Channels { get; set; }
+        [JsonPropertyName("custom")]
+        public object Custom { get; set; }
+        /// <summary>
+        /// The type of event: "retention.channels.deleted" in this case
+        /// </summary>
+        [JsonPropertyName("type")]
+        public string Type { get; set; }
+        /// <summary>
+        /// The channel type the run was limited to, set only for per-channel-type runs
+        /// </summary>
+        [JsonPropertyName("channel_type")]
+        public string? ChannelType { get; set; }
+        [JsonPropertyName("received_at")]
+        public DateTime? ReceivedAt { get; set; }
+    }
+
+    public class RetentionDeletedChannel
+    {
+        /// <summary>
+        /// The CID of the deleted channel
+        /// </summary>
+        [JsonPropertyName("cid")]
+        public string Cid { get; set; }
+        /// <summary>
+        /// The ID of the deleted channel
+        /// </summary>
+        [JsonPropertyName("id")]
+        public string ID { get; set; }
+        /// <summary>
+        /// The number of members the channel had
+        /// </summary>
+        [JsonPropertyName("member_count")]
+        public int MemberCount { get; set; }
+        /// <summary>
+        /// The type of the deleted channel
+        /// </summary>
+        [JsonPropertyName("type")]
+        public string Type { get; set; }
+        /// <summary>
+        /// IDs of the channel's members, at most 100; member_count gives the full count
+        /// </summary>
+        [JsonPropertyName("member_ids")]
+        public List<string> MemberIds { get; set; }
+    }
+
     public class RetentionPolicy
     {
         [JsonPropertyName("app_pk")]
@@ -31059,6 +31156,7 @@ namespace GetStream.Models
         public static readonly RetentionPolicyType INACTIVE_CHANNELS = new("inactive-channels");
         public static readonly RetentionPolicyType INACTIVE_CHANNELS_BY_TYPE = new("inactive-channels-by-type");
         public static readonly RetentionPolicyType OLD_MESSAGES = new("old-messages");
+        public static readonly RetentionPolicyType OLD_MESSAGES_BY_TYPE = new("old-messages-by-type");
         public static implicit operator RetentionPolicyType(string value) => new(value);
         public override string ToString() => Value;
         public static bool operator ==(RetentionPolicyType left, RetentionPolicyType right) => left.Value == right.Value;
