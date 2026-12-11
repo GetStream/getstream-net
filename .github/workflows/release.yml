@@ -321,3 +321,43 @@ jobs:
         run: |
           gh release upload "${{ steps.target.outputs.tag }}" \
             "./packages/getstream-net.${{ steps.target.outputs.version }}.nupkg" --clobber
+
+  # A CycloneDX SBOM of the package's runtime dependencies on the GitHub Release, so a
+  # compromised dependency can be traced to the releases that carry it. A pilot: it runs
+  # after the tag and the release exist and can neither hold up nor fail a release.
+  sbom:
+    name: 📋 Attach the SBOM
+    needs: release
+    if: needs.release.outputs.release_created == 'true'
+    continue-on-error: true
+    runs-on: { group: github-public-amd64 }
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ needs.release.outputs.tag_name }}
+          persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      # The packed project only, so the test project and its packages stay out.
+      - name: Generate the SBOM
+        env:
+          TAG: ${{ needs.release.outputs.tag_name }}
+        run: |
+          dotnet tool install --tool-path "${RUNNER_TEMP}/cyclonedx" CycloneDX --version 6.3.2
+          "${RUNNER_TEMP}/cyclonedx/dotnet-CycloneDX" src/stream-feed-net.csproj \
+            --exclude-dev --spec-version 1.6 --output-format Json \
+            --set-type Library --set-name getstream-net --set-version "${TAG#v}" \
+            --output "$RUNNER_TEMP" --filename "getstream-net-${TAG#v}.cdx.json"
+
+      - name: Attach the SBOM to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.release.outputs.tag_name }}
+        run: gh release upload "$TAG" "${RUNNER_TEMP}/getstream-net-${TAG#v}.cdx.json" --repo "$GITHUB_REPOSITORY" --clobber
