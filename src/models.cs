@@ -33433,7 +33433,7 @@ namespace GetStream.Models
         [JsonPropertyName("messages_include_members")]
         public bool? MessagesIncludeMembers { get; set; }
         /// <summary>
-        /// Free-text search phrase, 1-80 characters after trimming whitespace. Required. Matched as a prefix of a user's name or username and of a channel's name, and as full-text against message text
+        /// Free-text search phrase, 1-80 characters after trimming whitespace. Required. Matched as a prefix of a user's name and of a channel's name, and as full-text against message text
         /// </summary>
         [JsonPropertyName("query")]
         public string? Query { get; set; }
@@ -33486,7 +33486,7 @@ namespace GetStream.Models
         [JsonPropertyName("next")]
         public string? Next { get; set; }
         /// <summary>
-        /// Users whose name or username starts with the query, in the same shape as the query users endpoint's results
+        /// Users whose name starts with the query, in the same shape as the query users endpoint's results
         /// </summary>
         [JsonPropertyName("users")]
         public List<FullUserResponse> Users { get; set; }
