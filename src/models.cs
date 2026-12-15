@@ -19236,6 +19236,8 @@ namespace GetStream.Models
         public bool Enabled { get; set; }
         [JsonPropertyName("quality_tracks")]
         public List<string> QualityTracks { get; set; }
+        [JsonPropertyName("follow_recording")]
+        public bool? FollowRecording { get; set; }
         [JsonPropertyName("layout")]
         public LayoutSettings? Layout { get; set; }
     }
@@ -19257,6 +19259,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("enabled")]
         public bool? Enabled { get; set; }
+        /// <summary>
+        /// Whether HLS is the live version of the composite recording. When true, HLS renders with the recording's layout, starts and stops with the recording (a recording started in backstage starts HLS at go live), and cannot be started or stopped on its own. Requires auto_on false, broadcasting and HLS enabled, a video recording that is not disabled, and the highest quality track matching the recording quality
+        /// </summary>
+        [JsonPropertyName("follow_recording")]
+        public bool? FollowRecording { get; set; }
         [JsonPropertyName("layout")]
         public LayoutSettingsRequest? Layout { get; set; }
     }
@@ -19267,6 +19274,11 @@ namespace GetStream.Models
         public bool AutoOn { get; set; }
         [JsonPropertyName("enabled")]
         public bool Enabled { get; set; }
+        /// <summary>
+        /// Whether HLS is the live version of the composite recording: it renders with the recording's layout and starts and stops with the recording
+        /// </summary>
+        [JsonPropertyName("follow_recording")]
+        public bool FollowRecording { get; set; }
         [JsonPropertyName("quality_tracks")]
         public List<string> QualityTracks { get; set; }
         [JsonPropertyName("layout")]
