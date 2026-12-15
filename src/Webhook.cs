@@ -171,6 +171,7 @@ namespace GetStream
         public const string ModerationFlagged = "moderation.flagged";
         public const string ModerationImageAnalysisComplete = "moderation.image_analysis.complete";
         public const string ModerationMarkReviewed = "moderation.mark_reviewed";
+        public const string ModerationNoraInsight = "moderation.nora_insight";
         public const string ModerationTextAnalysisComplete = "moderation.text_analysis.complete";
         public const string ModerationCheckCompleted = "moderation_check.completed";
         public const string ModerationRuleTriggered = "moderation_rule.triggered";
@@ -467,6 +468,7 @@ namespace GetStream
                 "moderation.flagged" => typeof(ModerationFlaggedEvent),
                 "moderation.image_analysis.complete" => typeof(ModerationImageAnalysisCompleteEvent),
                 "moderation.mark_reviewed" => typeof(ModerationMarkReviewedEvent),
+                "moderation.nora_insight" => typeof(NoraInsightEvent),
                 "moderation.text_analysis.complete" => typeof(ModerationTextAnalysisCompleteEvent),
                 "moderation_check.completed" => typeof(ModerationCheckCompletedEvent),
                 "moderation_rule.triggered" => typeof(ModerationRulesTriggeredEvent),

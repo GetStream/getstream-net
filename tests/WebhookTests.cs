@@ -1322,6 +1322,14 @@ namespace GetStream.Tests
         }
 
         [Test]
+        public void ParseWebhookEvent_ModerationNoraInsight_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"moderation.nora_insight\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<NoraInsightEvent>());
+        }
+
+        [Test]
         public void ParseWebhookEvent_ModerationTextAnalysisComplete_ReturnsCorrectType()
         {
             var payload = "{\"type\":\"moderation.text_analysis.complete\"}";
