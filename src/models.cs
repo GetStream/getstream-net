@@ -2218,6 +2218,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("labels")]
         public List<string> Labels { get; set; }
+        /// <summary>
+        /// What Nora concluded about the item in the corrected review
+        /// </summary>
+        [JsonPropertyName("nora_verdict")]
+        public string? NoraVerdict { get; set; }
     }
 
     public class AgentRecommendationPayload
@@ -2246,6 +2251,20 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("recommended_action")]
         public string RecommendedAction { get; set; }
+    }
+
+    public class AgentReviewAgreementResponse
+    {
+        [JsonPropertyName("agreed")]
+        public int Agreed { get; set; }
+        [JsonPropertyName("disagreed")]
+        public int Disagreed { get; set; }
+        [JsonPropertyName("handled")]
+        public int Handled { get; set; }
+        [JsonPropertyName("reversed")]
+        public int Reversed { get; set; }
+        [JsonPropertyName("reviewed")]
+        public int Reviewed { get; set; }
     }
 
     public class AgentReviewJudgmentResponse
@@ -2280,7 +2299,7 @@ namespace GetStream.Models
         [JsonPropertyName("context_incomplete")]
         public bool ContextIncomplete { get; set; }
         /// <summary>
-        /// When this review was recorded
+        /// When this review was queued
         /// </summary>
         [JsonPropertyName("created_at")]
         public DateTime CreatedAt { get; set; }
@@ -2305,10 +2324,30 @@ namespace GetStream.Models
         [JsonPropertyName("flag_assessment")]
         public string? FlagAssessment { get; set; }
         /// <summary>
+        /// True when Nora saw the full context of the item. Set once the review is done
+        /// </summary>
+        [JsonPropertyName("full_context")]
+        public bool? FullContext { get; set; }
+        /// <summary>
         /// Model route that produced this review
         /// </summary>
         [JsonPropertyName("model_route")]
         public string? ModelRoute { get; set; }
+        /// <summary>
+        /// Whether the moderator who acted after the review agreed with Nora. Absent until a moderator acts
+        /// </summary>
+        [JsonPropertyName("moderator_agreement")]
+        public string? ModeratorAgreement { get; set; }
+        /// <summary>
+        /// Whether the moderator’s decisive content action agrees with Nora’s verdict
+        /// </summary>
+        [JsonPropertyName("moderator_verdict_agreement")]
+        public string? ModeratorVerdictAgreement { get; set; }
+        /// <summary>
+        /// What Nora did on the item. closed means Nora marked it reviewed
+        /// </summary>
+        [JsonPropertyName("outcome")]
+        public string? Outcome { get; set; }
         /// <summary>
         /// Why Nora chose the recommended action
         /// </summary>
@@ -2330,10 +2369,17 @@ namespace GetStream.Models
         [JsonPropertyName("summary")]
         public string? Summary { get; set; }
         /// <summary>
+        /// What Nora concluded about the item. Set once the review is done
+        /// </summary>
+        [JsonPropertyName("verdict")]
+        public string? Verdict { get; set; }
+        /// <summary>
         /// Per-label judgments, with the evidence the agent quoted
         /// </summary>
         [JsonPropertyName("judgments")]
         public List<AgentReviewJudgmentResponse> Judgments { get; set; }
+        [JsonPropertyName("skip_details")]
+        public NoraSkipDetailsResponse? SkipDetails { get; set; }
         /// <summary>
         /// Token usage reported for this review
         /// </summary>
@@ -2344,13 +2390,15 @@ namespace GetStream.Models
     public class AgentReviewSettingsPayload
     {
         /// <summary>
-        /// The app's Accelerate agent config with role agent_moderator.
+        /// Deprecated identifier kept for compatibility; it does not configure or enable Nora.
         /// </summary>
         [JsonPropertyName("agent_config_id")]
         public string? AgentConfigID { get; set; }
         /// <summary>
-        /// Minimum verdict confidence (0-1) for auto_act to apply an action. Defaults to 0.9.
+        /// Deprecated: Update App rejects auto_act_min_confidence with HTTP 400. Use min_confidence only on a review_queue task with when_sure set to close.
+        /// <para>Deprecated.</para>
         /// </summary>
+        [Obsolete]
         [JsonPropertyName("auto_act_min_confidence")]
         public double? AutoActMinConfidence { get; set; }
         /// <summary>
@@ -2364,18 +2412,30 @@ namespace GetStream.Models
         [JsonPropertyName("context_messages")]
         public int? ContextMessages { get; set; }
         /// <summary>
-        /// Turns the agent reviewer on. It only runs when agent_config_id is set too.
+        /// The most reviews per app per UTC day, all tasks together, at most 10000000. Review queue items and call rule fires are reviewed first; label results get an hourly share of what is left. Defaults to 100000.
+        /// </summary>
+        [JsonPropertyName("daily_limit")]
+        public int? DailyLimit { get; set; }
+        /// <summary>
+        /// Read-only. Derived from organization access, configuration and enabled tasks. Set individual tasks to pause or resume them.
         /// </summary>
         [JsonPropertyName("enabled")]
         public bool? Enabled { get; set; }
         /// <summary>
-        /// Maximum reviews in flight for the app. Defaults to 10, at most 100.
+        /// Read only, on effective_agent_review: whether insights are available to the app, so the insights task can be turned on.
+        /// </summary>
+        [JsonPropertyName("insights_available")]
+        public bool? InsightsAvailable { get; set; }
+        /// <summary>
+        /// Read-only Stream limit on concurrent reviews. Defaults to 10, at most 100.
         /// </summary>
         [JsonPropertyName("max_concurrency")]
         public int? MaxConcurrency { get; set; }
         /// <summary>
-        /// approve_first records the verdict for a moderator to approve; auto_act applies it when its confidence reaches auto_act_min_confidence; export_only changes nothing on the review queue and only exports each verdict for evaluation. Defaults to approve_first.
+        /// Deprecated: Update App rejects mode with HTTP 400. Configure individual tasks instead.
+        /// <para>Deprecated.</para>
         /// </summary>
+        [Obsolete]
         [JsonPropertyName("mode")]
         public string? Mode { get; set; }
         /// <summary>
@@ -2384,20 +2444,36 @@ namespace GetStream.Models
         [JsonPropertyName("review_images")]
         public bool? ReviewImages { get; set; }
         /// <summary>
-        /// Fraction (0-1) of checks reviewed with scope all_checks. Defaults to 1.
+        /// Deprecated: Update App rejects sample_rate with HTTP 400. Omit it. Stream manages sampling.
+        /// <para>Deprecated.</para>
         /// </summary>
+        [Obsolete]
         [JsonPropertyName("sample_rate")]
         public double? SampleRate { get; set; }
         /// <summary>
-        /// Which checks are reviewed: flagged ones only, or all_checks sampled by sample_rate. Defaults to flagged.
+        /// Deprecated: Update App rejects scope with HTTP 400. Use tasks, policies and rule_ids instead.
+        /// <para>Deprecated.</para>
         /// </summary>
+        [Obsolete]
         [JsonPropertyName("scope")]
         public string? Scope { get; set; }
         /// <summary>
-        /// Moderation rule IDs: only items flagged by one of these rules are reviewed, and items flagged only by other sources are left to moderators. Empty reviews every flagged item. Only used with scope flagged; at most 100.
+        /// Policy keys whose review queue items, call rule fires and label results are reviewed, at most 50. Empty means every policy.
+        /// </summary>
+        [JsonPropertyName("policies")]
+        public List<string> Policies { get; set; }
+        /// <summary>
+        /// Moderation rule IDs of the app, of any rule type, whose flagged review queue items and call rule fires are reviewed, at most 100. Empty means every rule. Label results are not filtered by rule.
         /// </summary>
         [JsonPropertyName("rule_ids")]
         public List<string> RuleIds { get; set; }
+        /// <summary>
+        /// What the agent reviewer does, at most one task per type. With no enabled review_queue task, review queue review is off.
+        /// </summary>
+        [JsonPropertyName("tasks")]
+        public List<AgentReviewTaskPayload> Tasks { get; set; }
+        [JsonPropertyName("config")]
+        public NoraGuidancePayload? Config { get; set; }
     }
 
     public class AgentReviewSummaryResponse
@@ -2408,7 +2484,7 @@ namespace GetStream.Models
         [JsonPropertyName("confidence")]
         public double Confidence { get; set; }
         /// <summary>
-        /// pending, processing, done, failed, or skipped
+        /// done, failed, or skipped
         /// </summary>
         [JsonPropertyName("status")]
         public string Status { get; set; }
@@ -2418,10 +2494,105 @@ namespace GetStream.Models
         [JsonPropertyName("flag_assessment")]
         public string? FlagAssessment { get; set; }
         /// <summary>
+        /// True when Nora saw the full context of the item. Set once the review is done
+        /// </summary>
+        [JsonPropertyName("full_context")]
+        public bool? FullContext { get; set; }
+        /// <summary>
+        /// Whether the moderator who acted after the review agreed with Nora. Absent until a moderator acts
+        /// </summary>
+        [JsonPropertyName("moderator_agreement")]
+        public string? ModeratorAgreement { get; set; }
+        /// <summary>
+        /// Whether the moderator’s decisive content action agrees with Nora’s verdict
+        /// </summary>
+        [JsonPropertyName("moderator_verdict_agreement")]
+        public string? ModeratorVerdictAgreement { get; set; }
+        /// <summary>
+        /// What Nora did on the item. closed means Nora marked it reviewed
+        /// </summary>
+        [JsonPropertyName("outcome")]
+        public string? Outcome { get; set; }
+        /// <summary>
         /// The action Nora recommends. Set once the review is done
         /// </summary>
         [JsonPropertyName("recommended_action")]
         public string? RecommendedAction { get; set; }
+        /// <summary>
+        /// Why the review was skipped or failed. Set when status is skipped or failed
+        /// </summary>
+        [JsonPropertyName("skip_reason")]
+        public string? SkipReason { get; set; }
+        /// <summary>
+        /// What Nora concluded about the item. Set once the review is done
+        /// </summary>
+        [JsonPropertyName("verdict")]
+        public string? Verdict { get; set; }
+        [JsonPropertyName("skip_details")]
+        public NoraSkipDetailsResponse? SkipDetails { get; set; }
+    }
+
+    public class AgentReviewTaskPayload
+    {
+        /// <summary>
+        /// Turns the task on. Defaults to false for find_missed_violations and true for other task entries.
+        /// </summary>
+        [JsonPropertyName("enabled")]
+        public bool? Enabled { get; set; }
+        /// <summary>
+        /// Only with when_sure close: the minimum verdict confidence (0-1) to close an item. Defaults to 0.9.
+        /// </summary>
+        [JsonPropertyName("min_confidence")]
+        public double? MinConfidence { get; set; }
+        /// <summary>
+        /// review_queue reviews flagged review queue items and call rule fires. find_missed_violations samples allowed Chat messages and flags possible missed violations for moderators. labels reviews stored label results the classifier flagged with an action other than keep, and label snapshot samples. insights finds patterns across Nora's reviews and suggests fixes, where insights are available to the app.
+        /// </summary>
+        [JsonPropertyName("type")]
+        public string? Type { get; set; }
+        /// <summary>
+        /// review_queue only. leave records each verdict as a recommendation for moderators. close marks an item reviewed at min_confidence or above only when the verdict clears a first-layer flag as a false positive (keep) or confirms a first-layer removal, and records or escalates the rest.
+        /// </summary>
+        [JsonPropertyName("when_sure")]
+        public string? WhenSure { get; set; }
+    }
+
+    public class AgentReviewTaskStatusResponse
+    {
+        /// <summary>
+        /// Clean snapshot keeps in this task
+        /// </summary>
+        [JsonPropertyName("clean")]
+        public int Clean { get; set; }
+        /// <summary>
+        /// Wrong first-layer flags in this task
+        /// </summary>
+        [JsonPropertyName("false_positive")]
+        public int FalsePositive { get; set; }
+        /// <summary>
+        /// Harmful snapshot keeps in this task
+        /// </summary>
+        [JsonPropertyName("missed_harm")]
+        public int MissedHarm { get; set; }
+        /// <summary>
+        /// Reviews of this task that finished in the last 7 days
+        /// </summary>
+        [JsonPropertyName("reviewed")]
+        public int Reviewed { get; set; }
+        /// <summary>
+        /// The agent_review task
+        /// </summary>
+        [JsonPropertyName("type")]
+        public string Type { get; set; }
+        /// <summary>
+        /// Reviews needing moderator judgment in this task
+        /// </summary>
+        [JsonPropertyName("uncertain")]
+        public int Uncertain { get; set; }
+        /// <summary>
+        /// Confirmed first-layer flags in this task
+        /// </summary>
+        [JsonPropertyName("violation")]
+        public int Violation { get; set; }
     }
 
     public class AggregatedActivityResponse
@@ -3147,6 +3318,24 @@ namespace GetStream.Models
         public BlendArrangeConfig? Blend { get; set; }
         [JsonPropertyName("diversify")]
         public DiversifyArrangeConfig? Diversify { get; set; }
+    }
+
+    public class Assessment
+    {
+        [JsonPropertyName("claim")]
+        public string Claim { get; set; }
+        [JsonPropertyName("next_step")]
+        public string NextStep { get; set; }
+        [JsonPropertyName("outcome")]
+        public string Outcome { get; set; }
+        [JsonPropertyName("uncertainty")]
+        public string Uncertainty { get; set; }
+        [JsonPropertyName("evidence_ids")]
+        public List<string> EvidenceIds { get; set; }
+        [JsonPropertyName("urgency_basis")]
+        public string? UrgencyBasis { get; set; }
+        [JsonPropertyName("counterevidence_ids")]
+        public List<string> CounterevidenceIds { get; set; }
     }
 
     public class AsyncBulkImageModerationEvent
@@ -4871,6 +5060,36 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("deleted")]
         public int Deleted { get; set; }
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+    }
+
+    public class BulkDismissNoraInsightsRequest
+    {
+        /// <summary>
+        /// Insight card ids, at most 100
+        /// </summary>
+        [JsonPropertyName("ids")]
+        public List<string> Ids { get; set; }
+        /// <summary>
+        /// Never reopen these cards
+        /// </summary>
+        [JsonPropertyName("never_again")]
+        public bool? NeverAgain { get; set; }
+        /// <summary>
+        /// Why the cards were dismissed, up to 500 characters. Nora reads it before writing a similar card
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string? Reason { get; set; }
+    }
+
+    public class BulkDismissNoraInsightsResponse
+    {
+        /// <summary>
+        /// Open cards dismissed by this request
+        /// </summary>
+        [JsonPropertyName("dismissed")]
+        public int Dismissed { get; set; }
         [JsonPropertyName("duration")]
         public string Duration { get; set; }
     }
@@ -13942,6 +14161,20 @@ namespace GetStream.Models
         public bool? Voip { get; set; }
     }
 
+    public class DismissNoraInsightRequest
+    {
+        /// <summary>
+        /// Never reopen this card
+        /// </summary>
+        [JsonPropertyName("never_again")]
+        public bool? NeverAgain { get; set; }
+        /// <summary>
+        /// Why the card was dismissed, up to 500 characters. Nora reads it before writing a similar card
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string? Reason { get; set; }
+    }
+
     public class DiversifyArrangeConfig
     {
         /// <summary>
@@ -17599,6 +17832,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("applied")]
         public int Applied { get; set; }
+        /// <summary>
+        /// Label reviews in the last 7 days that Nora would have let through
+        /// </summary>
+        [JsonPropertyName("clean")]
+        public int Clean { get; set; }
         [JsonPropertyName("duration")]
         public string Duration { get; set; }
         /// <summary>
@@ -17607,15 +17845,57 @@ namespace GetStream.Models
         [JsonPropertyName("escalated")]
         public int Escalated { get; set; }
         /// <summary>
+        /// Reviews that failed permanently in the last 7 UTC days
+        /// </summary>
+        [JsonPropertyName("failed")]
+        public int Failed { get; set; }
+        /// <summary>
+        /// Queue and call-fire reviews in the last 7 days that Nora called a false positive
+        /// </summary>
+        [JsonPropertyName("false_positive")]
+        public int FalsePositive { get; set; }
+        /// <summary>
+        /// Label reviews in the last 7 days that Nora called missed harm
+        /// </summary>
+        [JsonPropertyName("missed_harm")]
+        public int MissedHarm { get; set; }
+        /// <summary>
+        /// Distinct queue items Nora flagged from unflagged messages in the last 7 UTC days
+        /// </summary>
+        [JsonPropertyName("possible_false_negatives")]
+        public int PossibleFalseNegatives { get; set; }
+        /// <summary>
         /// Reviews that finished in the last 7 days
         /// </summary>
         [JsonPropertyName("reviewed")]
         public int Reviewed { get; set; }
         /// <summary>
+        /// Reviews skipped without a verdict in the last 7 UTC days
+        /// </summary>
+        [JsonPropertyName("skipped")]
+        public int Skipped { get; set; }
+        /// <summary>
+        /// Queue and call-fire reviews in the last 7 days that Nora was not sure about
+        /// </summary>
+        [JsonPropertyName("uncertain")]
+        public int Uncertain { get; set; }
+        /// <summary>
+        /// Queue and call-fire reviews in the last 7 days that Nora confirmed
+        /// </summary>
+        [JsonPropertyName("violation")]
+        public int Violation { get; set; }
+        /// <summary>
         /// Why the latest review failed. Absent unless that review failed
         /// </summary>
         [JsonPropertyName("last_error")]
         public string? LastError { get; set; }
+        /// <summary>
+        /// Reviewed per agent_review task, one entry per task type. Absent while the agent reviewer is off
+        /// </summary>
+        [JsonPropertyName("tasks")]
+        public List<AgentReviewTaskStatusResponse> Tasks { get; set; }
+        [JsonPropertyName("review_agreement")]
+        public AgentReviewAgreementResponse? ReviewAgreement { get; set; }
     }
 
     public class GetAppealResponse
@@ -20471,6 +20751,45 @@ namespace GetStream.Models
         public List<int> PhraseListIds { get; set; }
     }
 
+    public class LabelResultAgentReviewResponse
+    {
+        /// <summary>
+        /// labelled when the classifier flagged the content, snapshot when the result is a clean snapshot row the classifier let through
+        /// </summary>
+        [JsonPropertyName("kind")]
+        public string Kind { get; set; }
+        /// <summary>
+        /// Only completed reviews appear. A done review has a verdict. Skipped and failed reviews have none.
+        /// </summary>
+        [JsonPropertyName("status")]
+        public string Status { get; set; }
+        /// <summary>
+        /// Why the agent reviewer reached the verdict. It can quote or paraphrase the moderated content. Set once the review is done
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string? Reason { get; set; }
+        /// <summary>
+        /// When the agent reviewer reached the verdict. Set once the review is done
+        /// </summary>
+        [JsonPropertyName("reviewed_at")]
+        public DateTime? ReviewedAt { get; set; }
+        /// <summary>
+        /// Why the result was not reviewed. Set when status is skipped
+        /// </summary>
+        [JsonPropertyName("skip_reason")]
+        public string? SkipReason { get; set; }
+        /// <summary>
+        /// Whether the content should have been flagged. violation and false_positive judge a labelled result, missed_harm and clean a snapshot result, uncertain either. Set once the review is done
+        /// </summary>
+        [JsonPropertyName("verdict")]
+        public string? Verdict { get; set; }
+        /// <summary>
+        /// Exact quotes from the moderated content that support the verdict. Set once the review is done
+        /// </summary>
+        [JsonPropertyName("evidence")]
+        public List<string> Evidence { get; set; }
+    }
+
     public class LabelResultResponse
     {
         /// <summary>
@@ -20547,6 +20866,8 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("user_id")]
         public string? UserID { get; set; }
+        [JsonPropertyName("agent_review")]
+        public LabelResultAgentReviewResponse? AgentReview { get; set; }
     }
 
     public class LabelThresholds
@@ -23456,6 +23777,24 @@ namespace GetStream.Models
         public VideoCallRuleConfig? VideoCallRuleConfig { get; set; }
     }
 
+    public class ModerationContextCaptionResponse
+    {
+        [JsonPropertyName("content_id")]
+        public string ContentID { get; set; }
+        [JsonPropertyName("entity_creator_id")]
+        public string EntityCreatorID { get; set; }
+        [JsonPropertyName("published_at")]
+        public DateTime PublishedAt { get; set; }
+        [JsonPropertyName("received_at")]
+        public DateTime ReceivedAt { get; set; }
+        [JsonPropertyName("text")]
+        public string Text { get; set; }
+        [JsonPropertyName("timestamp_source")]
+        public string TimestampSource { get; set; }
+        [JsonPropertyName("truncated")]
+        public bool? Truncated { get; set; }
+    }
+
     public class ModerationCustomActionEvent
     {
         /// <summary>
@@ -23781,6 +24120,8 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("moderation_payload")]
         public ModerationPayloadResponse? ModerationPayload { get; set; }
+        [JsonPropertyName("review_context")]
+        public ModerationReviewContextResponse? ReviewContext { get; set; }
         [JsonPropertyName("review_queue_item")]
         public ReviewQueueItemResponse? ReviewQueueItem { get; set; }
         /// <summary>
@@ -24042,6 +24383,26 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("toxic")]
         public double Toxic { get; set; }
+    }
+
+    public class ModerationReviewContextResponse
+    {
+        [JsonPropertyName("available")]
+        public bool Available { get; set; }
+        [JsonPropertyName("captured_at")]
+        public DateTime CapturedAt { get; set; }
+        [JsonPropertyName("cutoff_at")]
+        public DateTime CutoffAt { get; set; }
+        [JsonPropertyName("kind")]
+        public string Kind { get; set; }
+        [JsonPropertyName("version")]
+        public int Version { get; set; }
+        [JsonPropertyName("captions")]
+        public List<ModerationContextCaptionResponse> Captions { get; set; }
+        [JsonPropertyName("reason")]
+        public string? Reason { get; set; }
+        [JsonPropertyName("truncated")]
+        public bool? Truncated { get; set; }
     }
 
     public class ModerationRuleInfo
@@ -24384,6 +24745,393 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("mode")]
         public FeatureActivationMode Mode { get; set; }
+    }
+
+    public class NoraEvidence
+    {
+        /// <summary>
+        /// The card's strength: how many items it is based on
+        /// </summary>
+        [JsonPropertyName("count")]
+        public int Count { get; set; }
+        /// <summary>
+        /// Items with a moderator action matching the prior Nora recommendation
+        /// </summary>
+        [JsonPropertyName("moderator_confirmed")]
+        public int ModeratorConfirmed { get; set; }
+        /// <summary>
+        /// Items with a moderator action differing from the prior Nora recommendation
+        /// </summary>
+        [JsonPropertyName("moderator_disagreed")]
+        public int ModeratorDisagreed { get; set; }
+        /// <summary>
+        /// Up to 10 examples
+        /// </summary>
+        [JsonPropertyName("items")]
+        public List<NoraEvidenceItem> Items { get; set; }
+        /// <summary>
+        /// Up to 2 figures the card shows
+        /// </summary>
+        [JsonPropertyName("metrics")]
+        public List<NoraMetric> Metrics { get; set; }
+        [JsonPropertyName("assessment_at")]
+        public DateTime? AssessmentAt { get; set; }
+        [JsonPropertyName("assessment_count")]
+        public int? AssessmentCount { get; set; }
+        [JsonPropertyName("assessment_hash")]
+        public string? AssessmentHash { get; set; }
+        /// <summary>
+        /// Days the items fall on
+        /// </summary>
+        [JsonPropertyName("distinct_days")]
+        public int? DistinctDays { get; set; }
+        [JsonPropertyName("guidance_hash")]
+        public string? GuidanceHash { get; set; }
+        /// <summary>
+        /// No moderator decides these items
+        /// </summary>
+        [JsonPropertyName("nora_only")]
+        public bool? NoraOnly { get; set; }
+        [JsonPropertyName("policy_key")]
+        public string? PolicyKey { get; set; }
+        /// <summary>
+        /// The write-up prompt the card was written with
+        /// </summary>
+        [JsonPropertyName("prompt_version")]
+        public string? PromptVersion { get; set; }
+        /// <summary>
+        /// Evidence team scope
+        /// </summary>
+        [JsonPropertyName("team")]
+        public string? Team { get; set; }
+        /// <summary>
+        /// Days the detector read
+        /// </summary>
+        [JsonPropertyName("window_days")]
+        public int? WindowDays { get; set; }
+        /// <summary>
+        /// Exact source record IDs when the finding can enumerate them
+        /// </summary>
+        [JsonPropertyName("affected_record_ids")]
+        public List<string> AffectedRecordIds { get; set; }
+        /// <summary>
+        /// Source references cited by the assessment
+        /// </summary>
+        [JsonPropertyName("assessment_references")]
+        public List<NoraEvidenceItem> AssessmentReferences { get; set; }
+        /// <summary>
+        /// The blocklist terms that matched most often
+        /// </summary>
+        [JsonPropertyName("matched_terms")]
+        public List<string> MatchedTerms { get; set; }
+        [JsonPropertyName("related_subjects")]
+        public List<string> RelatedSubjects { get; set; }
+        [JsonPropertyName("assessment")]
+        public Assessment? Assessment { get; set; }
+        [JsonPropertyName("link")]
+        public NoraLink? Link { get; set; }
+        /// <summary>
+        /// The one concrete change a Nora insight card asks a moderator to make
+        /// </summary>
+        [JsonPropertyName("proposal")]
+        public NoraProposal? Proposal { get; set; }
+        [JsonPropertyName("review_link")]
+        public NoraLink? ReviewLink { get; set; }
+        [JsonPropertyName("subject_link")]
+        public NoraLink? SubjectLink { get; set; }
+    }
+
+    public class NoraEvidenceItem
+    {
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        [JsonPropertyName("account_created_at")]
+        public DateTime? AccountCreatedAt { get; set; }
+        [JsonPropertyName("author_id")]
+        public string? AuthorID { get; set; }
+        [JsonPropertyName("channel_id")]
+        public string? ChannelID { get; set; }
+        [JsonPropertyName("entity_type")]
+        public string? EntityType { get; set; }
+        [JsonPropertyName("label_result_id")]
+        public string? LabelResultID { get; set; }
+        [JsonPropertyName("native_message_id")]
+        public string? NativeMessageID { get; set; }
+        [JsonPropertyName("reason")]
+        public string? Reason { get; set; }
+        [JsonPropertyName("record_id")]
+        public string? RecordID { get; set; }
+        [JsonPropertyName("review_queue_item_id")]
+        public string? ReviewQueueItemID { get; set; }
+        [JsonPropertyName("role")]
+        public string? Role { get; set; }
+        [JsonPropertyName("text")]
+        public string? Text { get; set; }
+        [JsonPropertyName("time_basis")]
+        public string? TimeBasis { get; set; }
+        [JsonPropertyName("verdict")]
+        public string? Verdict { get; set; }
+    }
+
+    public class NoraGuidancePayload
+    {
+        [JsonPropertyName("instructions")]
+        public string? Instructions { get; set; }
+        [JsonPropertyName("skills")]
+        public List<NoraSkillPayload> Skills { get; set; }
+    }
+
+    public class NoraInsightCardResponse
+    {
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+        /// <summary>
+        /// One Nora insight card
+        /// </summary>
+        [JsonPropertyName("insight")]
+        public NoraInsightResponse Insight { get; set; }
+    }
+
+    public class NoraInsightEvent
+    {
+        /// <summary>
+        /// created or reopened
+        /// </summary>
+        [JsonPropertyName("change")]
+        public string Change { get; set; }
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// The card id
+        /// </summary>
+        [JsonPropertyName("insight_id")]
+        public string InsightID { get; set; }
+        /// <summary>
+        /// suggestion, category_spike or user_finding
+        /// </summary>
+        [JsonPropertyName("kind")]
+        public string Kind { get; set; }
+        /// <summary>
+        /// low, medium, high or critical
+        /// </summary>
+        [JsonPropertyName("priority")]
+        public string Priority { get; set; }
+        /// <summary>
+        /// What Nora recommends
+        /// </summary>
+        [JsonPropertyName("recommendation")]
+        public string Recommendation { get; set; }
+        /// <summary>
+        /// Who or what the card is about
+        /// </summary>
+        [JsonPropertyName("subject_id")]
+        public string SubjectID { get; set; }
+        /// <summary>
+        /// user, rule, blocklist, label or policy
+        /// </summary>
+        [JsonPropertyName("subject_type")]
+        public string SubjectType { get; set; }
+        /// <summary>
+        /// What the card says
+        /// </summary>
+        [JsonPropertyName("summary")]
+        public string Summary { get; set; }
+        /// <summary>
+        /// One line
+        /// </summary>
+        [JsonPropertyName("title")]
+        public string Title { get; set; }
+        [JsonPropertyName("custom")]
+        public object Custom { get; set; }
+        [JsonPropertyName("type")]
+        public string Type { get; set; }
+        [JsonPropertyName("received_at")]
+        public DateTime? ReceivedAt { get; set; }
+    }
+
+    public class NoraInsightResponse
+    {
+        /// <summary>
+        /// What is wrong, in the policy's own terms
+        /// </summary>
+        [JsonPropertyName("category")]
+        public string Category { get; set; }
+        /// <summary>
+        /// When the card was first opened
+        /// </summary>
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        /// <summary>
+        /// Stable key of the card's subject
+        /// </summary>
+        [JsonPropertyName("fingerprint")]
+        public string Fingerprint { get; set; }
+        /// <summary>
+        /// Card id
+        /// </summary>
+        [JsonPropertyName("id")]
+        public string ID { get; set; }
+        /// <summary>
+        /// Detector kind that wrote the card
+        /// </summary>
+        [JsonPropertyName("kind")]
+        public string Kind { get; set; }
+        /// <summary>
+        /// When a run last found the subject over the bar
+        /// </summary>
+        [JsonPropertyName("last_seen_at")]
+        public DateTime LastSeenAt { get; set; }
+        /// <summary>
+        /// The card is never reopened
+        /// </summary>
+        [JsonPropertyName("never_again")]
+        public bool NeverAgain { get; set; }
+        /// <summary>
+        /// How soon a person should look: low, medium, high or critical. Empty on a card written before priority existed
+        /// </summary>
+        [JsonPropertyName("priority")]
+        public string Priority { get; set; }
+        /// <summary>
+        /// What Nora recommends
+        /// </summary>
+        [JsonPropertyName("recommendation")]
+        public string Recommendation { get; set; }
+        /// <summary>
+        /// open, dismissed, applied or resolved
+        /// </summary>
+        [JsonPropertyName("status")]
+        public string Status { get; set; }
+        /// <summary>
+        /// User id, rule id, blocklist name, label or policy key
+        /// </summary>
+        [JsonPropertyName("subject_id")]
+        public string SubjectID { get; set; }
+        /// <summary>
+        /// user, rule, blocklist, label or policy
+        /// </summary>
+        [JsonPropertyName("subject_type")]
+        public string SubjectType { get; set; }
+        /// <summary>
+        /// Nora's explanation in plain words, one or two sentences
+        /// </summary>
+        [JsonPropertyName("summary")]
+        public string Summary { get; set; }
+        /// <summary>
+        /// One line
+        /// </summary>
+        [JsonPropertyName("title")]
+        public string Title { get; set; }
+        /// <summary>
+        /// When the card last changed
+        /// </summary>
+        [JsonPropertyName("updated_at")]
+        public DateTime UpdatedAt { get; set; }
+        /// <summary>
+        /// What a Nora insight card is based on and the change it proposes
+        /// </summary>
+        [JsonPropertyName("evidence")]
+        public NoraEvidence Evidence { get; set; }
+        /// <summary>
+        /// Why the card was dismissed
+        /// </summary>
+        [JsonPropertyName("dismiss_reason")]
+        public string? DismissReason { get; set; }
+        /// <summary>
+        /// The Users queue item a user finding opened
+        /// </summary>
+        [JsonPropertyName("review_queue_item_id")]
+        public string? ReviewQueueItemID { get; set; }
+    }
+
+    public class NoraLink
+    {
+        [JsonPropertyName("kind")]
+        public string Kind { get; set; }
+        [JsonPropertyName("params")]
+        public object @Params { get; set; }
+    }
+
+    public class NoraMetric
+    {
+        [JsonPropertyName("label")]
+        public string Label { get; set; }
+        [JsonPropertyName("value")]
+        public string Value { get; set; }
+        [JsonPropertyName("hint")]
+        public string? Hint { get; set; }
+    }
+
+    public class NoraProposal
+    {
+        /// <summary>
+        /// What to change
+        /// </summary>
+        [JsonPropertyName("change")]
+        public string Change { get; set; }
+        /// <summary>
+        /// One short sentence a moderator can follow
+        /// </summary>
+        [JsonPropertyName("steps")]
+        public string Steps { get; set; }
+        /// <summary>
+        /// The exact name the change applies to: a blocklist name, rule name, label, policy key or user id
+        /// </summary>
+        [JsonPropertyName("target")]
+        public string Target { get; set; }
+        /// <summary>
+        /// The label's new action, for change_label_action
+        /// </summary>
+        [JsonPropertyName("action")]
+        public string? Action { get; set; }
+        /// <summary>
+        /// The setting's current value, for change_setting
+        /// </summary>
+        [JsonPropertyName("from")]
+        public string? From { get; set; }
+        /// <summary>
+        /// The rule or blocklist setting to change, for change_setting
+        /// </summary>
+        [JsonPropertyName("setting")]
+        public string? Setting { get; set; }
+        /// <summary>
+        /// The exact sentence to paste, for add_instruction, edit_rule and add_policy_label
+        /// </summary>
+        [JsonPropertyName("text")]
+        public string? Text { get; set; }
+        /// <summary>
+        /// The setting's new value, for change_setting
+        /// </summary>
+        [JsonPropertyName("to")]
+        public string? To { get; set; }
+        /// <summary>
+        /// The exact words to add or remove, for remove_blocklist_terms, add_allowlist_terms and add_blocklist_terms
+        /// </summary>
+        [JsonPropertyName("terms")]
+        public List<string> Terms { get; set; }
+    }
+
+    public class NoraSkillPayload
+    {
+        [JsonPropertyName("content")]
+        public string? Content { get; set; }
+        [JsonPropertyName("name")]
+        public string? Name { get; set; }
+    }
+
+    public class NoraSkipDetailsResponse
+    {
+        [JsonPropertyName("skipped_at")]
+        public DateTime SkippedAt { get; set; }
+        [JsonPropertyName("age_seconds")]
+        public int? AgeSeconds { get; set; }
+        [JsonPropertyName("daily_limit")]
+        public int? DailyLimit { get; set; }
+        [JsonPropertyName("flag_created_at")]
+        public DateTime? FlagCreatedAt { get; set; }
+        [JsonPropertyName("max_age_seconds")]
+        public int? MaxAgeSeconds { get; set; }
+        [JsonPropertyName("queue_capacity")]
+        public int? QueueCapacity { get; set; }
     }
 
     public class NotificationComment
@@ -28988,6 +29736,71 @@ namespace GetStream.Models
         public Dictionary<string, List<string>> KeyframeLabelClassifications { get; set; }
         [JsonPropertyName("next")]
         public string? Next { get; set; }
+        [JsonPropertyName("prev")]
+        public string? Prev { get; set; }
+    }
+
+    public class QueryNoraInsightsRequest
+    {
+        /// <summary>
+        /// Only cards of this detector kind, such as user_finding, suggestion or category_spike. Do not set this together with kinds
+        /// </summary>
+        [JsonPropertyName("kind")]
+        public string? Kind { get; set; }
+        /// <summary>
+        /// How many cards to return, 0 to 100. Defaults to 25
+        /// </summary>
+        [JsonPropertyName("limit")]
+        public int? Limit { get; set; }
+        /// <summary>
+        /// Cursor for the next page
+        /// </summary>
+        [JsonPropertyName("next")]
+        public string? Next { get; set; }
+        /// <summary>
+        /// Cursor for the previous page
+        /// </summary>
+        [JsonPropertyName("prev")]
+        public string? Prev { get; set; }
+        /// <summary>
+        /// Only these insight IDs, within this app and the enabled detector kinds
+        /// </summary>
+        [JsonPropertyName("ids")]
+        public List<string> Ids { get; set; }
+        /// <summary>
+        /// Only cards of these detector kinds. Do not set this together with kind
+        /// </summary>
+        [JsonPropertyName("kinds")]
+        public List<string> Kinds { get; set; }
+        /// <summary>
+        /// Only cards in these statuses: open, dismissed, applied, resolved
+        /// </summary>
+        [JsonPropertyName("status")]
+        public List<string> Status { get; set; }
+    }
+
+    public class QueryNoraInsightsResponse
+    {
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+        /// <summary>
+        /// Insight types this app can filter to, apart from user findings
+        /// </summary>
+        [JsonPropertyName("available_kinds")]
+        public List<string> AvailableKinds { get; set; }
+        /// <summary>
+        /// The cards of this page
+        /// </summary>
+        [JsonPropertyName("insights")]
+        public List<NoraInsightResponse> Insights { get; set; }
+        /// <summary>
+        /// Cursor for the next page. Absent on the last page
+        /// </summary>
+        [JsonPropertyName("next")]
+        public string? Next { get; set; }
+        /// <summary>
+        /// Cursor for the previous page. Absent on the first page
+        /// </summary>
         [JsonPropertyName("prev")]
         public string? Prev { get; set; }
     }
@@ -35116,6 +35929,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("labels")]
         public List<string> Labels { get; set; }
+        /// <summary>
+        /// What Nora concluded about the item in the corrected review
+        /// </summary>
+        [JsonPropertyName("nora_verdict")]
+        public string? NoraVerdict { get; set; }
     }
 
     public class SubmitModerationFeedbackItem
