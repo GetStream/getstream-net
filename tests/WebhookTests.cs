@@ -738,6 +738,22 @@ namespace GetStream.Tests
         }
 
         [Test]
+        public void ParseWebhookEvent_ExportMessagesError_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"export.messages.error\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<AsyncExportErrorEvent>());
+        }
+
+        [Test]
+        public void ParseWebhookEvent_ExportMessagesSuccess_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"export.messages.success\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<AsyncExportMessagesSuccessEvent>());
+        }
+
+        [Test]
         public void ParseWebhookEvent_ExportModerationLogsError_ReturnsCorrectType()
         {
             var payload = "{\"type\":\"export.moderation_logs.error\"}";
@@ -1319,6 +1335,14 @@ namespace GetStream.Tests
             var payload = "{\"type\":\"moderation.mark_reviewed\"}";
             var result = Webhook.ParseWebhookEvent(payload);
             Assert.That(result, Is.InstanceOf<ModerationMarkReviewedEvent>());
+        }
+
+        [Test]
+        public void ParseWebhookEvent_ModerationNoraInsight_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"moderation.nora_insight\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<NoraInsightEvent>());
         }
 
         [Test]

@@ -149,23 +149,39 @@ namespace GetStream
     /// </summary>
     public static class QueryParamsHelper
     {
+        // Mirrors the private ExtractQueryParams the generator emits in every client, so both build the same query string.
         public static Dictionary<string, string>? ExtractQueryParams(object? request)
         {
             if (request == null) return null;
 
             var queryParams = new Dictionary<string, string>();
-            var properties = request.GetType().GetProperties();
-
-            foreach (var property in properties)
+            foreach (var property in request.GetType().GetProperties())
             {
                 var value = property.GetValue(request);
                 if (value != null)
                 {
-                    queryParams[property.Name.ToLowerInvariant()] = value.ToString()!;
+                    queryParams[QueryParamName(property)] = value is System.Collections.IEnumerable items && value is not (string or System.Text.Json.Nodes.JsonNode or System.Collections.IDictionary)
+                        ? string.Join(",", items.Cast<object?>().Select(FormatQueryValue))
+                        : FormatQueryValue(value);
                 }
             }
 
             return queryParams.Count > 0 ? queryParams : null;
         }
+
+        private static string QueryParamName(System.Reflection.PropertyInfo prop) =>
+            System.Reflection.CustomAttributeExtensions.GetCustomAttribute<JsonPropertyNameAttribute>(prop)?.Name
+            ?? System.Text.RegularExpressions.Regex.Replace(prop.Name, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])(?![A-Z]s(?:[A-Z]|$))", "_").ToLowerInvariant();
+
+        private static string FormatQueryValue(object? value) => value switch
+        {
+            System.Text.Json.Nodes.JsonNode node and not System.Text.Json.Nodes.JsonValue => node.ToJsonString(),
+            DateTime dt => (dt.Kind == DateTimeKind.Local ? dt.ToUniversalTime() : DateTime.SpecifyKind(dt, DateTimeKind.Utc)).ToString("O", CultureInfo.InvariantCulture),
+            DateTimeOffset dto => dto.ToString("O", CultureInfo.InvariantCulture),
+            IFormattable f => f.ToString(null, CultureInfo.InvariantCulture),
+            string or System.Text.Json.Nodes.JsonValue => value.ToString()!,
+            not null when value.GetType().IsClass => JsonSerializer.Serialize(value),
+            _ => value?.ToString() ?? string.Empty,
+        };
     }
 }

@@ -949,6 +949,18 @@ namespace GetStream
             return result;
         }
 
+        // Exports every message of the app in a time window to CSV files. The window is half-open: `since` is included and `until` is excluded, and it spans at most 7 days. One export per app runs at a time; a second request while one is pending or running gets a 400 that names the running task. Read the status and the result files through `GET /tasks/{id}`.
+        public async Task<StreamResponse<ExportMessagesResponse>> ExportMessagesAsync(ExportMessagesRequest request,
+            CancellationToken cancellationToken = default)
+        {
+
+            var result = await _client.MakeRequestAsync<ExportMessagesRequest, ExportMessagesResponse>(
+                "POST",
+                "/api/v2/chat/export/messages", null, request, null,
+                cancellationToken);
+            return result;
+        }
+
         // Exports channel data to a JSON or CSV file (CSV requires version=v2)
         public async Task<StreamResponse<ExportChannelsResponse>> ExportChannelsAsync(ExportChannelsRequest request,
             CancellationToken cancellationToken = default)
