@@ -9762,6 +9762,8 @@ namespace GetStream.Models
         public string? QuotedMessageID { get; set; }
         [JsonPropertyName("show_in_channel")]
         public bool? ShowInChannel { get; set; }
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
         [JsonPropertyName("mentioned_group_ids")]
         public List<string> MentionedGroupIds { get; set; }
         [JsonPropertyName("mentioned_groups")]
@@ -9772,6 +9774,8 @@ namespace GetStream.Models
         public List<ChatOwnMarkResponse> OwnMarks { get; set; }
         [JsonPropertyName("thread_participants")]
         public List<UserResponse> ThreadParticipants { get; set; }
+        [JsonPropertyName("collections")]
+        public Dictionary<string, EnrichedCollectionResponse> Collections { get; set; }
         /// <summary>
         /// User response object
         /// </summary>
@@ -14341,6 +14345,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("attachments")]
         public List<Attachment> Attachments { get; set; }
+        /// <summary>
+        /// Feeds collections this message references, as name:id
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
         /// <summary>
         /// List of mentioned users
         /// </summary>
@@ -22864,6 +22873,11 @@ namespace GetStream.Models
         [JsonPropertyName("attachments")]
         public List<Attachment> Attachments { get; set; }
         /// <summary>
+        /// Feeds collections this message references, as name:id. Each is returned with its current data in the message's collections when the message is read. Max 10
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
+        /// <summary>
         /// List of user group IDs to mention. Group members who are also channel members will receive push notifications. Max 10 groups
         /// </summary>
         [JsonPropertyName("mentioned_group_ids")]
@@ -23049,6 +23063,11 @@ namespace GetStream.Models
         [JsonPropertyName("show_in_channel")]
         public bool? ShowInChannel { get; set; }
         /// <summary>
+        /// Feeds collections this message references, as name:id
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
+        /// <summary>
         /// List of user group IDs mentioned in the message. Group members who are also channel members will receive push notifications based on their push preferences. Max 10 groups
         /// </summary>
         [JsonPropertyName("mentioned_group_ids")]
@@ -23073,6 +23092,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("thread_participants")]
         public List<UserResponse> ThreadParticipants { get; set; }
+        /// <summary>
+        /// The collections in collection_refs with their current data, keyed by reference. A reference that does not resolve has status notfound
+        /// </summary>
+        [JsonPropertyName("collections")]
+        public Dictionary<string, EnrichedCollectionResponse> Collections { get; set; }
         [JsonPropertyName("draft")]
         public DraftResponse? Draft { get; set; }
         /// <summary>
@@ -23529,6 +23553,11 @@ namespace GetStream.Models
         [JsonPropertyName("show_in_channel")]
         public bool? ShowInChannel { get; set; }
         /// <summary>
+        /// Feeds collections this message references, as name:id
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
+        /// <summary>
         /// List of user group IDs mentioned in the message. Group members who are also channel members will receive push notifications based on their push preferences. Max 10 groups
         /// </summary>
         [JsonPropertyName("mentioned_group_ids")]
@@ -23553,6 +23582,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("thread_participants")]
         public List<UserResponse> ThreadParticipants { get; set; }
+        /// <summary>
+        /// The collections in collection_refs with their current data, keyed by reference. A reference that does not resolve has status notfound
+        /// </summary>
+        [JsonPropertyName("collections")]
+        public Dictionary<string, EnrichedCollectionResponse> Collections { get; set; }
         /// <summary>
         /// User response object
         /// </summary>
@@ -33995,6 +34029,11 @@ namespace GetStream.Models
         [JsonPropertyName("attachments")]
         public List<Attachment> Attachments { get; set; }
         /// <summary>
+        /// Feeds collections this message references, as name:id
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
+        /// <summary>
         /// IDs of the user groups mentioned in the message
         /// </summary>
         [JsonPropertyName("mentioned_group_ids")]
@@ -34609,6 +34648,8 @@ namespace GetStream.Models
         public string? QuotedMessageID { get; set; }
         [JsonPropertyName("show_in_channel")]
         public bool? ShowInChannel { get; set; }
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
         [JsonPropertyName("mentioned_group_ids")]
         public List<string> MentionedGroupIds { get; set; }
         [JsonPropertyName("mentioned_groups")]
@@ -34624,6 +34665,8 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("channel")]
         public ChannelResponse? Channel { get; set; }
+        [JsonPropertyName("collections")]
+        public Dictionary<string, EnrichedCollectionResponse> Collections { get; set; }
         [JsonPropertyName("draft")]
         public DraftResponse? Draft { get; set; }
         [JsonPropertyName("i18n")]
