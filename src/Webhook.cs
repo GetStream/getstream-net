@@ -98,6 +98,8 @@ namespace GetStream
         public const string ExportChannelsSuccess = "export.channels.success";
         public const string ExportLabelResultsError = "export.label_results.error";
         public const string ExportLabelResultsSuccess = "export.label_results.success";
+        public const string ExportMessagesError = "export.messages.error";
+        public const string ExportMessagesSuccess = "export.messages.success";
         public const string ExportModerationLogsError = "export.moderation_logs.error";
         public const string ExportModerationLogsSuccess = "export.moderation_logs.success";
         public const string ExportReviewQueueError = "export.review_queue.error";
@@ -395,6 +397,8 @@ namespace GetStream
                 "export.channels.success" => typeof(AsyncExportChannelsEvent),
                 "export.label_results.error" => typeof(AsyncExportErrorEvent),
                 "export.label_results.success" => typeof(AsyncExportLabelResultsEvent),
+                "export.messages.error" => typeof(AsyncExportErrorEvent),
+                "export.messages.success" => typeof(AsyncExportMessagesSuccessEvent),
                 "export.moderation_logs.error" => typeof(AsyncExportErrorEvent),
                 "export.moderation_logs.success" => typeof(AsyncExportModerationLogsEvent),
                 "export.review_queue.error" => typeof(AsyncExportErrorEvent),
