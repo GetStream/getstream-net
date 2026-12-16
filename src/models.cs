@@ -6560,6 +6560,8 @@ namespace GetStream.Models
         public SessionSettingsRequest? Session { get; set; }
         [JsonPropertyName("thumbnails")]
         public ThumbnailsSettingsRequest? Thumbnails { get; set; }
+        [JsonPropertyName("transcoding")]
+        public TranscodingSettingsRequest? Transcoding { get; set; }
         [JsonPropertyName("transcription")]
         public TranscriptionSettingsRequest? Transcription { get; set; }
         [JsonPropertyName("video")]
@@ -6610,6 +6612,11 @@ namespace GetStream.Models
         public SessionSettingsResponse Session { get; set; }
         [JsonPropertyName("thumbnails")]
         public ThumbnailsSettingsResponse Thumbnails { get; set; }
+        /// <summary>
+        /// TranscodingSettings is the payload for server-side WebRTC transcoding settings
+        /// </summary>
+        [JsonPropertyName("transcoding")]
+        public TranscodingSettingsResponse Transcoding { get; set; }
         [JsonPropertyName("transcription")]
         public TranscriptionSettingsResponse Transcription { get; set; }
         [JsonPropertyName("video")]
@@ -8796,6 +8803,7 @@ namespace GetStream.Models
         public static readonly ChannelOwnCapability FREEZE_CHANNEL = new("freeze-channel");
         public static readonly ChannelOwnCapability JOIN_CHANNEL = new("join-channel");
         public static readonly ChannelOwnCapability LEAVE_CHANNEL = new("leave-channel");
+        public static readonly ChannelOwnCapability MARK_READ = new("mark-read");
         public static readonly ChannelOwnCapability MUTE_CHANNEL = new("mute-channel");
         public static readonly ChannelOwnCapability NOTIFY_CHANNEL = new("notify-channel");
         public static readonly ChannelOwnCapability NOTIFY_GROUP = new("notify-group");
@@ -18966,6 +18974,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("call")]
         public CallResponse Call { get; set; }
+        /// <summary>
+        /// The ring this request sent, when it had ring: true and a ring went out. Send it back as ring_id on join, accept and reject
+        /// </summary>
+        [JsonPropertyName("ring_id")]
+        public string? RingID { get; set; }
     }
 
     public class GetOrCreateChannelDefaults
@@ -25845,6 +25858,7 @@ namespace GetStream.Models
         public static readonly OwnCapability STOP_RAW_RECORD_CALL = new("stop-raw-record-call");
         public static readonly OwnCapability STOP_RECORD_CALL = new("stop-record-call");
         public static readonly OwnCapability STOP_TRANSCRIPTION_CALL = new("stop-transcription-call");
+        public static readonly OwnCapability TRANSCODE_CALL = new("transcode-call");
         public static readonly OwnCapability UPDATE_CALL = new("update-call");
         public static readonly OwnCapability UPDATE_CALL_MEMBER = new("update-call-member");
         public static readonly OwnCapability UPDATE_CALL_PERMISSIONS = new("update-call-permissions");
@@ -32710,6 +32724,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("deliveries")]
         public List<RingDeliveryResponse> Deliveries { get; set; }
+        /// <summary>
+        /// When the target first joined the call naming this ring as its ring_id; empty when no join named it
+        /// </summary>
+        [JsonPropertyName("joined_at")]
+        public DateTime? JoinedAt { get; set; }
     }
 
     public class Role
@@ -36932,6 +36951,24 @@ namespace GetStream.Models
         public int DurationSeconds { get; set; }
         [JsonPropertyName("track_type")]
         public string TrackType { get; set; }
+    }
+
+    public class TranscodingSettingsRequest
+    {
+        /// <summary>
+        /// Server-side WebRTC transcoding mode. One of: available, disabled, auto-on
+        /// </summary>
+        [JsonPropertyName("mode")]
+        public string? Mode { get; set; }
+    }
+
+    public class TranscodingSettingsResponse
+    {
+        /// <summary>
+        /// the resolved server-side WebRTC transcoding mode for the call
+        /// </summary>
+        [JsonPropertyName("mode")]
+        public string Mode { get; set; }
     }
 
     public class TranscribeMessageResponse
