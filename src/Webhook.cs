@@ -98,6 +98,8 @@ namespace GetStream
         public const string ExportChannelsSuccess = "export.channels.success";
         public const string ExportLabelResultsError = "export.label_results.error";
         public const string ExportLabelResultsSuccess = "export.label_results.success";
+        public const string ExportMessagesError = "export.messages.error";
+        public const string ExportMessagesSuccess = "export.messages.success";
         public const string ExportModerationLogsError = "export.moderation_logs.error";
         public const string ExportModerationLogsSuccess = "export.moderation_logs.success";
         public const string ExportReviewQueueError = "export.review_queue.error";
@@ -171,6 +173,7 @@ namespace GetStream
         public const string ModerationFlagged = "moderation.flagged";
         public const string ModerationImageAnalysisComplete = "moderation.image_analysis.complete";
         public const string ModerationMarkReviewed = "moderation.mark_reviewed";
+        public const string ModerationNoraInsight = "moderation.nora_insight";
         public const string ModerationTextAnalysisComplete = "moderation.text_analysis.complete";
         public const string ModerationCheckCompleted = "moderation_check.completed";
         public const string ModerationRuleTriggered = "moderation_rule.triggered";
@@ -394,6 +397,8 @@ namespace GetStream
                 "export.channels.success" => typeof(AsyncExportChannelsEvent),
                 "export.label_results.error" => typeof(AsyncExportErrorEvent),
                 "export.label_results.success" => typeof(AsyncExportLabelResultsEvent),
+                "export.messages.error" => typeof(AsyncExportErrorEvent),
+                "export.messages.success" => typeof(AsyncExportMessagesSuccessEvent),
                 "export.moderation_logs.error" => typeof(AsyncExportErrorEvent),
                 "export.moderation_logs.success" => typeof(AsyncExportModerationLogsEvent),
                 "export.review_queue.error" => typeof(AsyncExportErrorEvent),
@@ -467,6 +472,7 @@ namespace GetStream
                 "moderation.flagged" => typeof(ModerationFlaggedEvent),
                 "moderation.image_analysis.complete" => typeof(ModerationImageAnalysisCompleteEvent),
                 "moderation.mark_reviewed" => typeof(ModerationMarkReviewedEvent),
+                "moderation.nora_insight" => typeof(NoraInsightEvent),
                 "moderation.text_analysis.complete" => typeof(ModerationTextAnalysisCompleteEvent),
                 "moderation_check.completed" => typeof(ModerationCheckCompletedEvent),
                 "moderation_rule.triggered" => typeof(ModerationRulesTriggeredEvent),

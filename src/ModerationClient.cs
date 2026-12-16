@@ -581,6 +581,58 @@ namespace GetStream
 
             return result;
         }
+        public async Task<StreamResponse<QueryNoraInsightsResponse>> QueryNoraInsightsAsync(QueryNoraInsightsRequest? request = null,
+            CancellationToken cancellationToken = default)
+        {
+
+            var result = await _client.MakeRequestAsync<QueryNoraInsightsRequest, QueryNoraInsightsResponse>(
+                "POST",
+                "/api/v2/moderation/nora/insights", null, request ?? new QueryNoraInsightsRequest(), null,
+                cancellationToken);
+
+            return result;
+        }
+        public async Task<StreamResponse<BulkDismissNoraInsightsResponse>> BulkDismissNoraInsightsAsync(BulkDismissNoraInsightsRequest request,
+            CancellationToken cancellationToken = default)
+        {
+
+            var result = await _client.MakeRequestAsync<BulkDismissNoraInsightsRequest, BulkDismissNoraInsightsResponse>(
+                "POST",
+                "/api/v2/moderation/nora/insights/dismiss", null, request, null,
+                cancellationToken);
+
+            return result;
+        }
+        public async Task<StreamResponse<NoraInsightCardResponse>> MarkNoraInsightAppliedAsync(string id, object request = null,
+            CancellationToken cancellationToken = default)
+        {
+            var pathParams = new Dictionary<string, string>
+            {
+                ["id"] = id,
+            };
+
+            var result = await _client.MakeRequestAsync<object, NoraInsightCardResponse>(
+                "POST",
+                "/api/v2/moderation/nora/insights/{id}/applied", null, null, pathParams,
+                cancellationToken);
+
+            return result;
+        }
+        public async Task<StreamResponse<NoraInsightCardResponse>> DismissNoraInsightAsync(string id, DismissNoraInsightRequest? request = null,
+            CancellationToken cancellationToken = default)
+        {
+            var pathParams = new Dictionary<string, string>
+            {
+                ["id"] = id,
+            };
+
+            var result = await _client.MakeRequestAsync<DismissNoraInsightRequest, NoraInsightCardResponse>(
+                "POST",
+                "/api/v2/moderation/nora/insights/{id}/dismiss", null, request ?? new DismissNoraInsightRequest(), pathParams,
+                cancellationToken);
+
+            return result;
+        }
         public async Task<StreamResponse<PolicyTestRunResponse>> GetPolicyTestRunAsync(string id, object request = null,
             CancellationToken cancellationToken = default)
         {
