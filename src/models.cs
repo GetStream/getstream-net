@@ -6636,6 +6636,27 @@ namespace GetStream.Models
         public CallResponse Call { get; set; }
     }
 
+    public class CallStatsListeningStream
+    {
+        [JsonPropertyName("ssrc")]
+        public int Ssrc { get; set; }
+        /// <summary>
+        /// Estimated listening quality of this stream alone, 1-5. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay.
+        /// </summary>
+        [JsonPropertyName("estimated_listening_quality")]
+        public double? EstimatedListeningQuality { get; set; }
+        /// <summary>
+        /// Estimated mouth-to-ear delay of this stream in milliseconds, when the publisher's round trip time is known.
+        /// </summary>
+        [JsonPropertyName("estimated_mouth_to_ear_ms")]
+        public int? EstimatedMouthToEarMs { get; set; }
+        /// <summary>
+        /// The session that published the stream, when known.
+        /// </summary>
+        [JsonPropertyName("publisher_user_session_id")]
+        public string? PublisherUserSessionID { get; set; }
+    }
+
     public class CallStatsLocation
     {
         [JsonPropertyName("accuracy_radius_meters")]
@@ -6764,8 +6785,28 @@ namespace GetStream.Models
         public int? CqScore { get; set; }
         [JsonPropertyName("cq_stable_pct")]
         public int? CqStablePct { get; set; }
+        /// <summary>
+        /// Listening-time-weighted mean of the users' estimated listening quality, 1-5. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay.
+        /// </summary>
+        [JsonPropertyName("estimated_listening_quality")]
+        public double? EstimatedListeningQuality { get; set; }
         [JsonPropertyName("failed_join_attempts")]
         public int? FailedJoinAttempts { get; set; }
+        /// <summary>
+        /// Share (0-100) of the scored listening time made of time without audio, plus the received audio of users whose received audio as a whole was estimated below fair (3.6). It is not the share of time in which audio was below fair: a user whose audio was estimated fair or better overall adds only their time without audio.
+        /// </summary>
+        [JsonPropertyName("listening_quality_below_fair_pct")]
+        public int? ListeningQualityBelowFairPct { get; set; }
+        /// <summary>
+        /// Number of users whose estimated listening quality was below fair (3.6).
+        /// </summary>
+        [JsonPropertyName("listening_quality_below_fair_users")]
+        public int? ListeningQualityBelowFairUsers { get; set; }
+        /// <summary>
+        /// Number of users with an estimated listening quality.
+        /// </summary>
+        [JsonPropertyName("listening_quality_users")]
+        public int? ListeningQualityUsers { get; set; }
         [JsonPropertyName("max_freezes_duration_ms")]
         public int? MaxFreezesDurationMs { get; set; }
         [JsonPropertyName("min_user_rating")]
@@ -6804,6 +6845,16 @@ namespace GetStream.Models
         public double? DistanceToSfuKilometers { get; set; }
         [JsonPropertyName("ended_at")]
         public DateTime? EndedAt { get; set; }
+        /// <summary>
+        /// Estimated listening quality of the audio this session received, on the 1-5 MOS scale. An estimate from the client's received-audio statistics (concealment and jitter-buffer delay), calibrated against a perceptual reference; time in which the session should have received audio and got none scores 1. It covers the network and the receiver's jitter buffer only, not echo, noise, the microphone, the device or the delay. Missing with less than 10 s of received audio.
+        /// </summary>
+        [JsonPropertyName("estimated_listening_quality")]
+        public double? EstimatedListeningQuality { get; set; }
+        /// <summary>
+        /// Estimated delay from the publisher's microphone to this session's speaker, in milliseconds: half of each side's round trip to its SFU, the receiver's jitter-buffer delay and a fixed 30 ms. A lower bound: it leaves out the link between SFUs and the devices' own audio buffers.
+        /// </summary>
+        [JsonPropertyName("estimated_mouth_to_ear_ms")]
+        public int? EstimatedMouthToEarMs { get; set; }
         [JsonPropertyName("freezes_duration_ms")]
         public int? FreezesDurationMs { get; set; }
         [JsonPropertyName("ingress")]
@@ -6812,6 +6863,11 @@ namespace GetStream.Models
         public int? JitterMs { get; set; }
         [JsonPropertyName("latency_ms")]
         public int? LatencyMs { get; set; }
+        /// <summary>
+        /// Seconds in which the session should have received audio and got none, scored as 1 in estimated_listening_quality.
+        /// </summary>
+        [JsonPropertyName("listening_no_audio_seconds")]
+        public int? ListeningNoAudioSeconds { get; set; }
         [JsonPropertyName("os")]
         public string? Os { get; set; }
         [JsonPropertyName("publisher_type")]
@@ -6828,6 +6884,11 @@ namespace GetStream.Models
         public string? WebrtcVersion { get; set; }
         [JsonPropertyName("cq_affected_by")]
         public List<string> CqAffectedBy { get; set; }
+        /// <summary>
+        /// Estimated listening quality per received audio stream, after the session has left.
+        /// </summary>
+        [JsonPropertyName("listening_streams")]
+        public List<CallStatsListeningStream> ListeningStreams { get; set; }
         [JsonPropertyName("location")]
         public CallStatsLocation? Location { get; set; }
     }
@@ -9701,6 +9762,8 @@ namespace GetStream.Models
         public string? QuotedMessageID { get; set; }
         [JsonPropertyName("show_in_channel")]
         public bool? ShowInChannel { get; set; }
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
         [JsonPropertyName("mentioned_group_ids")]
         public List<string> MentionedGroupIds { get; set; }
         [JsonPropertyName("mentioned_groups")]
@@ -9711,6 +9774,8 @@ namespace GetStream.Models
         public List<ChatOwnMarkResponse> OwnMarks { get; set; }
         [JsonPropertyName("thread_participants")]
         public List<UserResponse> ThreadParticipants { get; set; }
+        [JsonPropertyName("collections")]
+        public Dictionary<string, EnrichedCollectionResponse> Collections { get; set; }
         /// <summary>
         /// User response object
         /// </summary>
@@ -14280,6 +14345,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("attachments")]
         public List<Attachment> Attachments { get; set; }
+        /// <summary>
+        /// Feeds collections this message references, as name:id
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
         /// <summary>
         /// List of mentioned users
         /// </summary>
@@ -22803,6 +22873,11 @@ namespace GetStream.Models
         [JsonPropertyName("attachments")]
         public List<Attachment> Attachments { get; set; }
         /// <summary>
+        /// Feeds collections this message references, as name:id. Each is returned with its current data in the message's collections when the message is read. Max 10
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
+        /// <summary>
         /// List of user group IDs to mention. Group members who are also channel members will receive push notifications. Max 10 groups
         /// </summary>
         [JsonPropertyName("mentioned_group_ids")]
@@ -22988,6 +23063,11 @@ namespace GetStream.Models
         [JsonPropertyName("show_in_channel")]
         public bool? ShowInChannel { get; set; }
         /// <summary>
+        /// Feeds collections this message references, as name:id
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
+        /// <summary>
         /// List of user group IDs mentioned in the message. Group members who are also channel members will receive push notifications based on their push preferences. Max 10 groups
         /// </summary>
         [JsonPropertyName("mentioned_group_ids")]
@@ -23012,6 +23092,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("thread_participants")]
         public List<UserResponse> ThreadParticipants { get; set; }
+        /// <summary>
+        /// The collections in collection_refs with their current data, keyed by reference. A reference that does not resolve has status notfound
+        /// </summary>
+        [JsonPropertyName("collections")]
+        public Dictionary<string, EnrichedCollectionResponse> Collections { get; set; }
         [JsonPropertyName("draft")]
         public DraftResponse? Draft { get; set; }
         /// <summary>
@@ -23468,6 +23553,11 @@ namespace GetStream.Models
         [JsonPropertyName("show_in_channel")]
         public bool? ShowInChannel { get; set; }
         /// <summary>
+        /// Feeds collections this message references, as name:id
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
+        /// <summary>
         /// List of user group IDs mentioned in the message. Group members who are also channel members will receive push notifications based on their push preferences. Max 10 groups
         /// </summary>
         [JsonPropertyName("mentioned_group_ids")]
@@ -23492,6 +23582,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("thread_participants")]
         public List<UserResponse> ThreadParticipants { get; set; }
+        /// <summary>
+        /// The collections in collection_refs with their current data, keyed by reference. A reference that does not resolve has status notfound
+        /// </summary>
+        [JsonPropertyName("collections")]
+        public Dictionary<string, EnrichedCollectionResponse> Collections { get; set; }
         /// <summary>
         /// User response object
         /// </summary>
@@ -33934,6 +34029,11 @@ namespace GetStream.Models
         [JsonPropertyName("attachments")]
         public List<Attachment> Attachments { get; set; }
         /// <summary>
+        /// Feeds collections this message references, as name:id
+        /// </summary>
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
+        /// <summary>
         /// IDs of the user groups mentioned in the message
         /// </summary>
         [JsonPropertyName("mentioned_group_ids")]
@@ -34548,6 +34648,8 @@ namespace GetStream.Models
         public string? QuotedMessageID { get; set; }
         [JsonPropertyName("show_in_channel")]
         public bool? ShowInChannel { get; set; }
+        [JsonPropertyName("collection_refs")]
+        public List<string> CollectionRefs { get; set; }
         [JsonPropertyName("mentioned_group_ids")]
         public List<string> MentionedGroupIds { get; set; }
         [JsonPropertyName("mentioned_groups")]
@@ -34563,6 +34665,8 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("channel")]
         public ChannelResponse? Channel { get; set; }
+        [JsonPropertyName("collections")]
+        public Dictionary<string, EnrichedCollectionResponse> Collections { get; set; }
         [JsonPropertyName("draft")]
         public DraftResponse? Draft { get; set; }
         [JsonPropertyName("i18n")]
