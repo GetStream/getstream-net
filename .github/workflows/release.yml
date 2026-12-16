@@ -340,3 +340,15 @@ jobs:
         run: |
           gh release upload "${{ steps.target.outputs.tag }}" \
             "./packages/getstream-net.${{ steps.target.outputs.version }}.nupkg" --clobber
+
+  # The SBOM runs after the tag and the release exist. Nothing needs it, so a failure turns
+  # the run red without holding up the release; rerun it by hand with sbom.yml.
+  sbom:
+    name: 📋 SBOM
+    needs: release
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.release_created == 'true' }}
+    permissions:
+      contents: write
+    uses: ./.github/workflows/sbom.yml
+    with:
+      tag: ${{ needs.release.outputs.tag_name }}
