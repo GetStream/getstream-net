@@ -25027,6 +25027,8 @@ namespace GetStream.Models
         public string? AuthorID { get; set; }
         [JsonPropertyName("channel_id")]
         public string? ChannelID { get; set; }
+        [JsonPropertyName("content_sha256")]
+        public string? ContentSha256 { get; set; }
         [JsonPropertyName("entity_type")]
         public string? EntityType { get; set; }
         [JsonPropertyName("label_result_id")]
