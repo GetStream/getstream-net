@@ -28699,15 +28699,30 @@ namespace GetStream.Models
         [JsonPropertyName("message_limit")]
         public int? MessageLimit { get; set; }
         /// <summary>
+        /// Cursor returned as next by a previous cursor-paginated response; fetches the following page. Cannot be combined with prev or offset
+        /// </summary>
+        [JsonPropertyName("next")]
+        public string? Next { get; set; }
+        /// <summary>
         /// Channel pagination offset
         /// </summary>
         [JsonPropertyName("offset")]
         public int? Offset { get; set; }
         /// <summary>
+        /// Set to "cursor" to page with keyset cursors (next and prev) instead of offset. Passing next or prev implies it. Cannot be combined with offset
+        /// </summary>
+        [JsonPropertyName("pagination")]
+        public string? Pagination { get; set; }
+        /// <summary>
         /// ID of a predefined filter to use instead of filter_conditions
         /// </summary>
         [JsonPropertyName("predefined_filter")]
         public string? PredefinedFilter { get; set; }
+        /// <summary>
+        /// Cursor returned as prev by a previous cursor-paginated response; fetches the preceding page. Cannot be combined with next or offset
+        /// </summary>
+        [JsonPropertyName("prev")]
+        public string? Prev { get; set; }
         /// <summary>
         /// Whether to update channel state or not
         /// </summary>
@@ -28756,6 +28771,16 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("channels")]
         public List<ChannelStateResponseFields> Channels { get; set; }
+        /// <summary>
+        /// Cursor for the following page; absent on the last page. Only for cursor-paginated requests
+        /// </summary>
+        [JsonPropertyName("next")]
+        public string? Next { get; set; }
+        /// <summary>
+        /// Cursor for the preceding page; absent on the first page. Only for cursor-paginated requests
+        /// </summary>
+        [JsonPropertyName("prev")]
+        public string? Prev { get; set; }
         [JsonPropertyName("predefined_filter")]
         public ParsedPredefinedFilterResponse? PredefinedFilter { get; set; }
     }
