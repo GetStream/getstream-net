@@ -3438,6 +3438,26 @@ namespace GetStream.Models
         public DateTime? ReceivedAt { get; set; }
     }
 
+    public class AsyncExportMessagesSuccessEvent
+    {
+        [JsonPropertyName("created_at")]
+        public DateTime CreatedAt { get; set; }
+        [JsonPropertyName("finished_at")]
+        public DateTime FinishedAt { get; set; }
+        [JsonPropertyName("parts")]
+        public int Parts { get; set; }
+        [JsonPropertyName("started_at")]
+        public DateTime StartedAt { get; set; }
+        [JsonPropertyName("task_id")]
+        public string TaskID { get; set; }
+        [JsonPropertyName("custom")]
+        public object Custom { get; set; }
+        [JsonPropertyName("type")]
+        public string Type { get; set; }
+        [JsonPropertyName("received_at")]
+        public DateTime? ReceivedAt { get; set; }
+    }
+
     public class AsyncExportModerationLogsEvent
     {
         [JsonPropertyName("created_at")]
@@ -15068,6 +15088,54 @@ namespace GetStream.Models
         public string Duration { get; set; }
         /// <summary>
         /// The task ID for the export task
+        /// </summary>
+        [JsonPropertyName("task_id")]
+        public string TaskID { get; set; }
+    }
+
+    public class ExportMessagesRequest
+    {
+        /// <summary>
+        /// Start of the export window (inclusive)
+        /// </summary>
+        [JsonPropertyName("since")]
+        public DateTime Since { get; set; }
+        /// <summary>
+        /// End of the export window (exclusive)
+        /// </summary>
+        [JsonPropertyName("until")]
+        public DateTime Until { get; set; }
+        /// <summary>
+        /// Set if deleted message text should be cleared
+        /// </summary>
+        [JsonPropertyName("clear_deleted_message_text")]
+        public bool? ClearDeletedMessageText { get; set; }
+        /// <summary>
+        /// Set if you want to include messages of deleted channels
+        /// </summary>
+        [JsonPropertyName("include_soft_deleted_channels")]
+        public bool? IncludeSoftDeletedChannels { get; set; }
+        /// <summary>
+        /// Set if you want to include messages hidden by channel truncation
+        /// </summary>
+        [JsonPropertyName("include_truncated_messages")]
+        public bool? IncludeTruncatedMessages { get; set; }
+        /// <summary>
+        /// Subset of message columns to include (defaults to a standard set)
+        /// </summary>
+        [JsonPropertyName("include_fields")]
+        public List<string> IncludeFields { get; set; }
+    }
+
+    public class ExportMessagesResponse
+    {
+        /// <summary>
+        /// Duration of the request in milliseconds
+        /// </summary>
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+        /// <summary>
+        /// ID of the task to export messages
         /// </summary>
         [JsonPropertyName("task_id")]
         public string TaskID { get; set; }

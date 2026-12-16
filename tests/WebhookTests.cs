@@ -738,6 +738,22 @@ namespace GetStream.Tests
         }
 
         [Test]
+        public void ParseWebhookEvent_ExportMessagesError_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"export.messages.error\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<AsyncExportErrorEvent>());
+        }
+
+        [Test]
+        public void ParseWebhookEvent_ExportMessagesSuccess_ReturnsCorrectType()
+        {
+            var payload = "{\"type\":\"export.messages.success\"}";
+            var result = Webhook.ParseWebhookEvent(payload);
+            Assert.That(result, Is.InstanceOf<AsyncExportMessagesSuccessEvent>());
+        }
+
+        [Test]
         public void ParseWebhookEvent_ExportModerationLogsError_ReturnsCorrectType()
         {
             var payload = "{\"type\":\"export.moderation_logs.error\"}";
