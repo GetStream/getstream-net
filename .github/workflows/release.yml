@@ -230,7 +230,9 @@ jobs:
     if: >-
       !cancelled() &&
       (inputs.publish_tag != '' || needs.release.outputs.release_created == 'true')
-    runs-on: { group: stream-public-amd64, labels: public-amd64-2core }
+    # GitHub-hosted, where this NuGet Trusted Publishing setup is proven. npm's trusted
+    # publishing accepts only cloud-hosted runners, and NuGet's docs don't say either way.
+    runs-on: { group: github-public-amd64 }
     timeout-minutes: 20
     # The NuGet Trusted Publishing token is minted in this job. The environment is where its
     # reviewers and deployment branches are enforced, and the Trusted Publishing policy on
