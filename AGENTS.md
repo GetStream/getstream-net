@@ -15,4 +15,4 @@ The public API, as the SDK uses it, is fine. Tooling and agent skills that need 
 
 ## CI toolchains
 
-Install every toolchain a job needs in that job, and never rely on what the runner image preinstalls: the self-hosted runners carry only what the job installs, so a job that passed on a GitHub-hosted image can break once it moves. The newest .NET SDK a job installs must build every project the job touches, samples included, so raise it whenever a project targets a newer framework. A job that runs tests also installs the SDK of each framework the tests target, for its runtime.
+Install every .NET SDK a job needs in the job itself, and never rely on one the runner image preinstalls: GitHub-hosted images ship several, the self-hosted image ships none, so a job can pass on one and break on the other. Every project in the solution, samples and tests included, targets the library's framework, and moving to a newer framework moves all of them and every workflow's `dotnet-version` in one change.
