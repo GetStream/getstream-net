@@ -8818,6 +8818,7 @@ namespace GetStream.Models
         public static readonly ChannelOwnCapability FREEZE_CHANNEL = new("freeze-channel");
         public static readonly ChannelOwnCapability JOIN_CHANNEL = new("join-channel");
         public static readonly ChannelOwnCapability LEAVE_CHANNEL = new("leave-channel");
+        public static readonly ChannelOwnCapability MARK_DELIVERED = new("mark-delivered");
         public static readonly ChannelOwnCapability MARK_READ = new("mark-read");
         public static readonly ChannelOwnCapability MUTE_CHANNEL = new("mute-channel");
         public static readonly ChannelOwnCapability NOTIFY_CHANNEL = new("notify-channel");
