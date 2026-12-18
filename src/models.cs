@@ -648,6 +648,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("exclude_owner_activities")]
         public bool? ExcludeOwnerActivities { get; set; }
+        /// <summary>
+        /// When true, activities the requesting user hid are kept in this group's feed reads and returned with hidden: true
+        /// </summary>
+        [JsonPropertyName("include_viewer_hidden")]
+        public bool? IncludeViewerHidden { get; set; }
     }
 
     public class ActivityMarkEvent
@@ -3011,6 +3016,11 @@ namespace GetStream.Models
         public bool UseHookV2 { get; set; }
         [JsonPropertyName("user_response_time_enabled")]
         public bool UserResponseTimeEnabled { get; set; }
+        /// <summary>
+        /// Whether the daily livestream digest is on for the app.
+        /// </summary>
+        [JsonPropertyName("video_daily_digest_enabled")]
+        public bool VideoDailyDigestEnabled { get; set; }
         [JsonPropertyName("webhook_url")]
         public string WebhookUrl { get; set; }
         [JsonPropertyName("event_hooks")]
@@ -3058,6 +3068,11 @@ namespace GetStream.Models
         public List<GeofenceResponse> Geofences { get; set; }
         [JsonPropertyName("image_moderation_labels")]
         public List<string> ImageModerationLabels { get; set; }
+        /// <summary>
+        /// The call types the daily livestream digest covers. Omitted when the app has no list.
+        /// </summary>
+        [JsonPropertyName("video_daily_digest_call_types")]
+        public List<string> VideoDailyDigestCallTypes { get; set; }
         [JsonPropertyName("activity_metrics_config")]
         public Dictionary<string, int> ActivityMetricsConfig { get; set; }
         /// <summary>
@@ -18460,6 +18475,8 @@ namespace GetStream.Models
         public List<BroadcastDigest> Broadcasts { get; set; }
         [JsonPropertyName("call_sessions")]
         public List<DailyDigestCallSessionSummary> CallSessions { get; set; }
+        [JsonPropertyName("call_types")]
+        public List<string> CallTypes { get; set; }
         [JsonPropertyName("digest_kinds")]
         public List<string> DigestKinds { get; set; }
         [JsonPropertyName("broadcast_rollup")]
@@ -20754,7 +20771,7 @@ namespace GetStream.Models
         [JsonPropertyName("early_stop")]
         public bool? EarlyStop { get; set; }
         /// <summary>
-        /// Frames sampled per second of video for keyframe moderation. 0 or omitted uses 1.0; otherwise between 0.017 and 1.0. At most 100 frames are taken from a video, spread evenly over its length
+        /// Frames sampled per second of video for keyframe moderation. 0 or omitted uses 1.0; otherwise between 0.017 and 1.0, or up to 10 with strategy scene_change. The frame budget (100 frames by default) caps the frames scored: uniform sampling, and scene_change at 1.0 or less, spread it evenly over the video; scene_change above 1.0 scores up to that many changed frames and redoes a video with uniform sampling when it has more
         /// </summary>
         [JsonPropertyName("frames_per_second")]
         public double? FramesPerSecond { get; set; }
@@ -20773,7 +20790,7 @@ namespace GetStream.Models
         [JsonPropertyName("early_stop")]
         public bool? EarlyStop { get; set; }
         /// <summary>
-        /// Frames sampled per second of video for keyframe moderation. 0 or omitted uses 1.0; otherwise between 0.017 and 1.0. At most 100 frames are taken from a video, spread evenly over its length
+        /// Frames sampled per second of video for keyframe moderation. 0 or omitted uses 1.0; otherwise between 0.017 and 1.0, or up to 10 with strategy scene_change. The frame budget (100 frames by default) caps the frames scored: uniform sampling, and scene_change at 1.0 or less, spread it evenly over the video; scene_change above 1.0 scores up to that many changed frames and redoes a video with uniform sampling when it has more
         /// </summary>
         [JsonPropertyName("frames_per_second")]
         public double? FramesPerSecond { get; set; }
@@ -38112,6 +38129,11 @@ namespace GetStream.Models
         public bool? TwoWayBlockEffectEnabled { get; set; }
         [JsonPropertyName("user_response_time_enabled")]
         public bool? UserResponseTimeEnabled { get; set; }
+        /// <summary>
+        /// Turns the daily livestream digest on or off. Turning it on needs video_daily_digest_call_types
+        /// </summary>
+        [JsonPropertyName("video_daily_digest_enabled")]
+        public bool? VideoDailyDigestEnabled { get; set; }
         [JsonPropertyName("video_primary_use_case")]
         public string? VideoPrimaryUseCase { get; set; }
         [JsonPropertyName("webhook_url")]
@@ -38126,6 +38148,11 @@ namespace GetStream.Models
         public List<string> ImageModerationLabels { get; set; }
         [JsonPropertyName("user_search_disallowed_roles")]
         public List<string> UserSearchDisallowedRoles { get; set; }
+        /// <summary>
+        /// The call types the daily livestream digest covers: names of the app's call types, without duplicates. Replaces the stored list as a whole. Cannot be empty while the digest is on
+        /// </summary>
+        [JsonPropertyName("video_daily_digest_call_types")]
+        public List<string> VideoDailyDigestCallTypes { get; set; }
         [JsonPropertyName("webhook_events")]
         public List<string> WebhookEvents { get; set; }
         [JsonPropertyName("activity_metrics_config")]
