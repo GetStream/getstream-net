@@ -60,7 +60,7 @@ jobs:
           # The branch tip, not the commit of the event: a run queued behind another one must see the regen that one merged.
           ref: ${{ github.ref }}
           token: ${{ steps.app.outputs.token }}
-      # generate.sh formats the generated sources with dotnet format, which restores the whole solution, and SDK 8 cannot restore the net9.0 sample.
+      # generate.sh formats the generated sources with dotnet format.
       - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: '10.0.x'

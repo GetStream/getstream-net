@@ -12,3 +12,7 @@ This repository is public. Every commit, and every pull request, even a closed o
 - logs, configs or command output from those systems.
 
 The public API, as the SDK uses it, is fine. Tooling and agent skills that need backend internals, such as running the backend locally, belong in a private repository. If a change needs such details, stop and ask instead of committing them. The few references that already exist, such as the backend checkout the OpenAPI generator uses, stay as they are: don't add detail to them.
+
+## CI toolchains
+
+Install every toolchain a job needs in that job, and never rely on what the runner image preinstalls: the self-hosted runners carry only what the job installs, so a job that passed on a GitHub-hosted image can break once it moves. The .NET SDK a job installs must build every project the job touches, samples included, so raise `dotnet-version` whenever a project targets a newer framework.
