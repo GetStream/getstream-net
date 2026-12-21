@@ -6999,6 +6999,8 @@ namespace GetStream.Models
         public string Url { get; set; }
         [JsonPropertyName("language")]
         public string? Language { get; set; }
+        [JsonPropertyName("model")]
+        public string? Model { get; set; }
         [JsonPropertyName("translated")]
         public bool? Translated { get; set; }
     }
@@ -7130,6 +7132,35 @@ namespace GetStream.Models
     {
         [JsonPropertyName("call_type")]
         public string? CallType { get; set; }
+    }
+
+    public class CallTypeSessionCounts
+    {
+        /// <summary>
+        /// Sessions that look like a broadcast: at least one publisher, at least three participants, and no more publishers than half of the participants
+        /// </summary>
+        [JsonPropertyName("broadcast_like_sessions")]
+        public int BroadcastLikeSessions { get; set; }
+        /// <summary>
+        /// The call type name
+        /// </summary>
+        [JsonPropertyName("call_type")]
+        public string CallType { get; set; }
+        /// <summary>
+        /// Number of UTC days in the window with at least one session
+        /// </summary>
+        [JsonPropertyName("days_with_sessions")]
+        public int DaysWithSessions { get; set; }
+        /// <summary>
+        /// Sessions of the busiest single UTC day in the window
+        /// </summary>
+        [JsonPropertyName("max_daily_sessions")]
+        public int MaxDailySessions { get; set; }
+        /// <summary>
+        /// Call sessions that ended in the window
+        /// </summary>
+        [JsonPropertyName("sessions")]
+        public int Sessions { get; set; }
     }
 
     public class CallUpdatedEvent
@@ -18218,6 +18249,32 @@ namespace GetStream.Models
         public CallSettingsResponse Settings { get; set; }
         [JsonPropertyName("external_storage")]
         public string? ExternalStorage { get; set; }
+    }
+
+    public class GetCallTypeSessionCountsResponse
+    {
+        /// <summary>
+        /// How many days of the window have been counted. Counts run once a day after the day closes, so 0 means no counts yet and a call type's zeros only mean no sessions for the days counted
+        /// </summary>
+        [JsonPropertyName("counted_days")]
+        public int CountedDays { get; set; }
+        [JsonPropertyName("duration")]
+        public string Duration { get; set; }
+        /// <summary>
+        /// First UTC day of the window, YYYY-MM-DD
+        /// </summary>
+        [JsonPropertyName("first_day")]
+        public string FirstDay { get; set; }
+        /// <summary>
+        /// Last UTC day of the window (yesterday), YYYY-MM-DD
+        /// </summary>
+        [JsonPropertyName("last_day")]
+        public string LastDay { get; set; }
+        /// <summary>
+        /// Every call type of the app, built-in ones included, plus any other call type with sessions in the window. Sorted by sessions, most first
+        /// </summary>
+        [JsonPropertyName("call_types")]
+        public List<CallTypeSessionCounts> CallTypes { get; set; }
     }
 
     public class GetCampaignResponse
