@@ -2324,6 +2324,11 @@ namespace GetStream.Models
         [JsonPropertyName("confidence")]
         public double? Confidence { get; set; }
         /// <summary>
+        /// Low, medium or high confidence in this recommendation.
+        /// </summary>
+        [JsonPropertyName("confidence_level")]
+        public string? ConfidenceLevel { get; set; }
+        /// <summary>
         /// Whether the flag is supported, a likely false positive, or uncertain
         /// </summary>
         [JsonPropertyName("flag_assessment")]
@@ -2333,6 +2338,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("full_context")]
         public bool? FullContext { get; set; }
+        /// <summary>
+        /// What a moderator should check beyond handling this message.
+        /// </summary>
+        [JsonPropertyName("investigation")]
+        public string? Investigation { get; set; }
         /// <summary>
         /// Model route that produced this review
         /// </summary>
@@ -2344,10 +2354,15 @@ namespace GetStream.Models
         [JsonPropertyName("moderator_agreement")]
         public string? ModeratorAgreement { get; set; }
         /// <summary>
-        /// Whether the moderator’s decisive content action agrees with Nora’s verdict
+        /// Whether the moderator’s final content visibility matches Nora’s recommendation
         /// </summary>
         [JsonPropertyName("moderator_verdict_agreement")]
         public string? ModeratorVerdictAgreement { get; set; }
+        /// <summary>
+        /// Visibility at review time.
+        /// </summary>
+        [JsonPropertyName("original_visibility")]
+        public string? OriginalVisibility { get; set; }
         /// <summary>
         /// What Nora did on the item. closed means Nora marked it reviewed
         /// </summary>
@@ -2359,10 +2374,15 @@ namespace GetStream.Models
         [JsonPropertyName("reason")]
         public string? Reason { get; set; }
         /// <summary>
-        /// Action the agent recommends for the item
+        /// Content action for reviews without next_steps.
         /// </summary>
         [JsonPropertyName("recommended_action")]
         public string? RecommendedAction { get; set; }
+        /// <summary>
+        /// allow, shadow_block or remove. Check next_steps before acting.
+        /// </summary>
+        [JsonPropertyName("recommended_visibility")]
+        public string? RecommendedVisibility { get; set; }
         /// <summary>
         /// Why the review was skipped or failed. Set when status is skipped or failed
         /// </summary>
@@ -2379,10 +2399,20 @@ namespace GetStream.Models
         [JsonPropertyName("verdict")]
         public string? Verdict { get; set; }
         /// <summary>
+        /// Independent results for each supported classifier label. Excludes blocklists.
+        /// </summary>
+        [JsonPropertyName("detection_assessments")]
+        public List<NoraDetectionResponse> DetectionAssessments { get; set; }
+        /// <summary>
         /// Per-label judgments, with the evidence the agent quoted
         /// </summary>
         [JsonPropertyName("judgments")]
         public List<AgentReviewJudgmentResponse> Judgments { get; set; }
+        /// <summary>
+        /// Recommended moderator steps. Investigation can accompany any step, including mark_reviewed when content should stay as it is.
+        /// </summary>
+        [JsonPropertyName("next_steps")]
+        public List<string> NextSteps { get; set; }
         [JsonPropertyName("skip_details")]
         public NoraSkipDetailsResponse? SkipDetails { get; set; }
         /// <summary>
@@ -2494,6 +2524,11 @@ namespace GetStream.Models
         [JsonPropertyName("status")]
         public string Status { get; set; }
         /// <summary>
+        /// Low, medium or high confidence in this recommendation.
+        /// </summary>
+        [JsonPropertyName("confidence_level")]
+        public string? ConfidenceLevel { get; set; }
+        /// <summary>
         /// Whether the flag matches the content. Set once the review is done
         /// </summary>
         [JsonPropertyName("flag_assessment")]
@@ -2509,20 +2544,30 @@ namespace GetStream.Models
         [JsonPropertyName("moderator_agreement")]
         public string? ModeratorAgreement { get; set; }
         /// <summary>
-        /// Whether the moderator’s decisive content action agrees with Nora’s verdict
+        /// Whether the moderator’s final content visibility matches Nora’s recommendation
         /// </summary>
         [JsonPropertyName("moderator_verdict_agreement")]
         public string? ModeratorVerdictAgreement { get; set; }
+        /// <summary>
+        /// Visibility at review time.
+        /// </summary>
+        [JsonPropertyName("original_visibility")]
+        public string? OriginalVisibility { get; set; }
         /// <summary>
         /// What Nora did on the item. closed means Nora marked it reviewed
         /// </summary>
         [JsonPropertyName("outcome")]
         public string? Outcome { get; set; }
         /// <summary>
-        /// The action Nora recommends. Set once the review is done
+        /// Content action for reviews without next_steps.
         /// </summary>
         [JsonPropertyName("recommended_action")]
         public string? RecommendedAction { get; set; }
+        /// <summary>
+        /// allow, shadow_block or remove. Check next_steps before acting.
+        /// </summary>
+        [JsonPropertyName("recommended_visibility")]
+        public string? RecommendedVisibility { get; set; }
         /// <summary>
         /// Why the review was skipped or failed. Set when status is skipped or failed
         /// </summary>
@@ -2533,6 +2578,16 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("verdict")]
         public string? Verdict { get; set; }
+        /// <summary>
+        /// Independent results for each supported classifier label. Excludes blocklists.
+        /// </summary>
+        [JsonPropertyName("detection_assessments")]
+        public List<NoraDetectionResponse> DetectionAssessments { get; set; }
+        /// <summary>
+        /// Recommended moderator steps. Investigation can accompany any step, including mark_reviewed when content should stay as it is.
+        /// </summary>
+        [JsonPropertyName("next_steps")]
+        public List<string> NextSteps { get; set; }
         [JsonPropertyName("skip_details")]
         public NoraSkipDetailsResponse? SkipDetails { get; set; }
     }
@@ -25020,6 +25075,25 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("mode")]
         public FeatureActivationMode Mode { get; set; }
+    }
+
+    public class NoraDetectionResponse
+    {
+        /// <summary>
+        /// Whether Nora agrees with this label. One of correct, incorrect or unsure.
+        /// </summary>
+        [JsonPropertyName("assessment")]
+        public string Assessment { get; set; }
+        /// <summary>
+        /// Classifier that produced the label.
+        /// </summary>
+        [JsonPropertyName("engine")]
+        public string Engine { get; set; }
+        /// <summary>
+        /// Original classifier label.
+        /// </summary>
+        [JsonPropertyName("label")]
+        public string Label { get; set; }
     }
 
     public class NoraEvidence
