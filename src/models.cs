@@ -14485,6 +14485,30 @@ namespace GetStream.Models
         public int Yellow { get; set; }
     }
 
+    public class EditContentRequestPayload
+    {
+        /// <summary>
+        /// New text for the activity or comment, at most 10,000 characters
+        /// </summary>
+        [JsonPropertyName("text")]
+        public string Text { get; set; }
+        /// <summary>
+        /// ID of the activity or comment to edit (alternative to item_id)
+        /// </summary>
+        [JsonPropertyName("entity_id")]
+        public string? EntityID { get; set; }
+        /// <summary>
+        /// Type of the entity. Optional: edit_activity takes only stream:feeds:v3:activity and edit_comment only stream:feeds:v3:comment, which are also the defaults
+        /// </summary>
+        [JsonPropertyName("entity_type")]
+        public string? EntityType { get; set; }
+        /// <summary>
+        /// Reason for the edit
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string? Reason { get; set; }
+    }
+
     public class EgressHLSResponse
     {
         [JsonPropertyName("playlist_url")]
@@ -35976,7 +36000,7 @@ namespace GetStream.Models
     public class SubmitActionRequest
     {
         /// <summary>
-        /// Type of moderation action to perform. One of: mark_reviewed, delete_message, delete_activity, delete_comment, delete_reaction, delete_poll, delete_poll_option, delete_poll_answer, ban, custom, unban, restore, delete_user, delete_user_messages, unblock, block, shadow_block, unmask, kick_user, end_call, escalate, de_escalate, agent_recommendation
+        /// Type of moderation action to perform. One of: mark_reviewed, delete_message, delete_activity, delete_comment, edit_activity, edit_comment, delete_reaction, delete_poll, delete_poll_option, delete_poll_answer, ban, custom, unban, restore, delete_user, delete_user_messages, unblock, block, shadow_block, unmask, kick_user, end_call, escalate, de_escalate, agent_recommendation
         /// </summary>
         [JsonPropertyName("action_type")]
         public string ActionType { get; set; }
@@ -36056,6 +36080,16 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("delete_user_messages")]
         public DeleteUserMessagesRequestPayload? DeleteUserMessages { get; set; }
+        /// <summary>
+        /// Configuration for editing the text of an activity or comment. Only text changes; author, custom data and attachments are kept.
+        /// </summary>
+        [JsonPropertyName("edit_activity")]
+        public EditContentRequestPayload? EditActivity { get; set; }
+        /// <summary>
+        /// Configuration for editing the text of an activity or comment. Only text changes; author, custom data and attachments are kept.
+        /// </summary>
+        [JsonPropertyName("edit_comment")]
+        public EditContentRequestPayload? EditComment { get; set; }
         /// <summary>
         /// Configuration for escalation action
         /// </summary>
