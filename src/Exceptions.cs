@@ -131,3 +131,4 @@ namespace GetStream
         }
     }
 }
+// PLA-421: temporary change 1 to trigger a CodeQL scan.
