@@ -15110,6 +15110,8 @@ namespace GetStream.Models
         public List<string> ChannelTypes { get; set; }
         [JsonPropertyName("event_types")]
         public List<string> EventTypes { get; set; }
+        [JsonPropertyName("feed_groups")]
+        public List<string> FeedGroups { get; set; }
         [JsonPropertyName("callback")]
         public AsyncModerationCallbackConfig? Callback { get; set; }
         [JsonPropertyName("failover_config")]
