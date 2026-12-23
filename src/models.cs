@@ -6604,6 +6604,11 @@ namespace GetStream.Models
         public BackstageSettingsRequest? Backstage { get; set; }
         [JsonPropertyName("broadcasting")]
         public BroadcastSettingsRequest? Broadcasting { get; set; }
+        /// <summary>
+        /// Controls how viewers receive a livestream
+        /// </summary>
+        [JsonPropertyName("delivery")]
+        public DeliverySettingsRequest? Delivery { get; set; }
         [JsonPropertyName("encryption")]
         public EncryptionSettingsRequest? Encryption { get; set; }
         [JsonPropertyName("frame_recording")]
@@ -6691,6 +6696,11 @@ namespace GetStream.Models
         public TranscriptionSettingsResponse Transcription { get; set; }
         [JsonPropertyName("video")]
         public VideoSettingsResponse Video { get; set; }
+        /// <summary>
+        /// DeliverySettings is the payload for how viewers receive a livestream
+        /// </summary>
+        [JsonPropertyName("delivery")]
+        public DeliverySettingsResponse? Delivery { get; set; }
         [JsonPropertyName("extra_opts")]
         public object ExtraOpts { get; set; }
         [JsonPropertyName("ingress")]
@@ -14224,6 +14234,24 @@ namespace GetStream.Models
     {
         [JsonPropertyName("enabled")]
         public bool Enabled { get; set; }
+    }
+
+    public class DeliverySettingsRequest
+    {
+        /// <summary>
+        /// Range of WebRTC viewers to keep before new viewers get HLS. Applies while the call broadcasts HLS, to viewers whose SDK joins with HLS playback enabled. Viewers already on WebRTC are never moved
+        /// </summary>
+        [JsonPropertyName("webrtc_viewers")]
+        public WebRTCViewersSettingsRequest? WebrtcViewers { get; set; }
+    }
+
+    public class DeliverySettingsResponse
+    {
+        /// <summary>
+        /// Range of WebRTC viewers kept before new viewers get HLS, as stored: a field that was not set is absent
+        /// </summary>
+        [JsonPropertyName("webrtc_viewers")]
+        public WebRTCViewersSettingsResponse? WebrtcViewers { get; set; }
     }
 
     public class DeliveryZoneSegment
@@ -30424,7 +30452,7 @@ namespace GetStream.Models
         [JsonPropertyName("lock_count")]
         public int? LockCount { get; set; }
         /// <summary>
-        /// Duration for which items should be locked
+        /// How long the items stay locked, in seconds. Defaults to 300 (5 minutes). Locks last at most 24 hours (86400), and longer durations are reduced to that. Numbers of 1,000,000 and above are read as nanoseconds (legacy).
         /// </summary>
         [JsonPropertyName("lock_duration")]
         public int? LockDuration { get; set; }
@@ -42181,6 +42209,44 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("user")]
         public UserResponse? User { get; set; }
+    }
+
+    public class WebRTCViewersSettingsRequest
+    {
+        /// <summary>
+        /// Whether the range is on. Defaults to true when webrtc_viewers is sent
+        /// </summary>
+        [JsonPropertyName("enabled")]
+        public bool? Enabled { get; set; }
+        /// <summary>
+        /// New viewers get HLS once the call has this many WebRTC participants. Must be greater than or equal to min. Approximate when many viewers join at once. When omitted, Stream decides for each new viewer above min. Stream has its own limit above min, so a high max does not keep more viewers on WebRTC: raise min for that
+        /// </summary>
+        [JsonPropertyName("max")]
+        public int? Max { get; set; }
+        /// <summary>
+        /// New viewers join over WebRTC while the call has fewer WebRTC participants than this, except a viewer whose SDK asks for HLS after a failed WebRTC join. Defaults to 500
+        /// </summary>
+        [JsonPropertyName("min")]
+        public int? Min { get; set; }
+    }
+
+    public class WebRTCViewersSettingsResponse
+    {
+        /// <summary>
+        /// Whether the range is on. True when absent
+        /// </summary>
+        [JsonPropertyName("enabled")]
+        public bool? Enabled { get; set; }
+        /// <summary>
+        /// New viewers get HLS once the call has this many WebRTC participants. When absent, Stream decides for each new viewer above min. Stream has its own limit above min, so a high max does not keep more viewers on WebRTC: raise min for that
+        /// </summary>
+        [JsonPropertyName("max")]
+        public int? Max { get; set; }
+        /// <summary>
+        /// New viewers join over WebRTC while the call has fewer WebRTC participants than this, except a viewer whose SDK asks for HLS after a failed WebRTC join. 500 when absent
+        /// </summary>
+        [JsonPropertyName("min")]
+        public int? Min { get; set; }
     }
 
     public class WebhookFailoverConfig
