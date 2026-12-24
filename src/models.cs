@@ -14869,6 +14869,11 @@ namespace GetStream.Models
         [JsonPropertyName("include_score_vars")]
         public bool? IncludeScoreVars { get; set; }
         /// <summary>
+        /// Default: false. When true, the response includes visible_activity_count: the activities the user can see, which excludes other users' shadowed activities (client-side, the session user's own are kept; server-side, those of user_id; without a user, every shadowed activity is excluded). Costs one extra query when the feed has shadowed activities. First page only. Ignored with skip_all.
+        /// </summary>
+        [JsonPropertyName("include_visible_activity_count")]
+        public bool? IncludeVisibleActivityCount { get; set; }
+        /// <summary>
         /// Default: false. When true, skips all activity enrichments.
         /// </summary>
         [JsonPropertyName("skip_activity")]
@@ -16233,6 +16238,11 @@ namespace GetStream.Models
         [JsonPropertyName("visibility")]
         public FeedVisibility? Visibility { get; set; }
         /// <summary>
+        /// Number of activities in the feed the user can see: shadowed activities are excluded, except the user's own (activity_count includes them all). Only returned when the request sets include_visible_activity_count.
+        /// </summary>
+        [JsonPropertyName("visible_activity_count")]
+        public int? VisibleActivityCount { get; set; }
+        /// <summary>
         /// Tags used for filtering feeds
         /// </summary>
         [JsonPropertyName("filter_tags")]
@@ -16341,6 +16351,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("visibility")]
         public FeedVisibility? Visibility { get; set; }
+        /// <summary>
+        /// Number of activities in the feed the user can see: shadowed activities are excluded, except the user's own (activity_count includes them all). Only returned when the request sets include_visible_activity_count.
+        /// </summary>
+        [JsonPropertyName("visible_activity_count")]
+        public int? VisibleActivityCount { get; set; }
         /// <summary>
         /// Tags used for filtering feeds
         /// </summary>
@@ -18732,6 +18747,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("total_count")]
         public int TotalCount { get; set; }
+        /// <summary>
+        /// Number of activities in the feed the user can see: shadowed activities are excluded, except the user's own (activity_count includes them all). Only returned when the request sets include_visible_activity_count.
+        /// </summary>
+        [JsonPropertyName("visible_activity_count")]
+        public int? VisibleActivityCount { get; set; }
     }
 
     public class GetFeedGroupResponse
