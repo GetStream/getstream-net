@@ -1003,10 +1003,11 @@ namespace GetStream
                 ["feed_group_id"] = feedGroupID,
                 ["feed_id"] = feedID,
             };
+            var queryParams = ExtractQueryParams(request);
 
             var result = await _client.MakeRequestAsync<object, GetFeedCountsResponse>(
                 "GET",
-                "/api/v2/feeds/feed_groups/{feed_group_id}/feeds/{feed_id}/counts", null, null, pathParams,
+                "/api/v2/feeds/feed_groups/{feed_group_id}/feeds/{feed_id}/counts", queryParams, null, pathParams,
                 cancellationToken);
 
             return result;
