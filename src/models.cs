@@ -59,6 +59,8 @@ namespace GetStream.Models
         public List<BodyguardRule> OcrSeverityRules { get; set; }
         [JsonPropertyName("rules")]
         public List<AWSRekognitionRule> Rules { get; set; }
+        [JsonPropertyName("llm_config")]
+        public LLMConfig? LlmConfig { get; set; }
     }
 
     public class AIImageLabelDefinition
@@ -10342,6 +10344,11 @@ namespace GetStream.Models
         [JsonPropertyName("task_id")]
         public string? TaskID { get; set; }
         /// <summary>
+        /// Whether each image in the payload was actually moderated, in request order. An image that could not be fetched or decoded does not change recommended_action, so check this list before treating keep as safe. Omitted when no image moderation applies: the policy does not moderate images, it only has text (OCR) rules and the app has no engine to run them, or the user has bypass_moderation
+        /// </summary>
+        [JsonPropertyName("image_checks")]
+        public List<ImageCheckResponse> ImageChecks { get; set; }
+        /// <summary>
         /// Score (0-100) of each policy intent topic against this request's text, in policy order (test mode only; omitted when the policy has no topics or scoring failed)
         /// </summary>
         [JsonPropertyName("intent_scores")]
@@ -17056,7 +17063,7 @@ namespace GetStream.Models
         [JsonPropertyName("ai_image_labels")]
         public List<string> AiImageLabels { get; set; }
         /// <summary>
-        /// Labels the image OCR pipeline can flag, available as filter values on the `label` field under the ai_image category. The app's LLM labels when LLM configurability is enabled, otherwise the AI text labels. OCR and image-classification labels share the `label` field, so a name present in both matches either.
+        /// Labels the image OCR pipeline can flag, available as filter values on the `label` field under the ai_image category. The app's LLM labels plus the labels of the policies' ai_image_config.llm_config when LLM configurability is enabled, otherwise the AI text labels. OCR and image-classification labels share the `label` field, so a name present in both matches either.
         /// </summary>
         [JsonPropertyName("ai_image_ocr_labels")]
         public List<string> AiImageOcrLabels { get; set; }
@@ -20047,6 +20054,25 @@ namespace GetStream.Models
         public List<string> HarmLabels { get; set; }
         [JsonPropertyName("severities")]
         public List<string> Severities { get; set; }
+    }
+
+    public class ImageCheckResponse
+    {
+        /// <summary>
+        /// checked: the image was moderated. not_checked: it could not be moderated, or nothing flagged it and the policy's text or QR code rules could not run on it, see reason. pending: it is moderated asynchronously; the result is in the moderation_check.completed event, which is not sent if the background check is dropped. More values may be added
+        /// </summary>
+        [JsonPropertyName("status")]
+        public string Status { get; set; }
+        /// <summary>
+        /// Image URL as sent in moderation_payload.images
+        /// </summary>
+        [JsonPropertyName("url")]
+        public string Url { get; set; }
+        /// <summary>
+        /// Why the image was not checked: invalid_url, fetch_failed (network error or a status other than 200), unsupported_format (not a JPEG, PNG, GIF, WebP or SVG), decode_failed (corrupt image), image_too_large, moderation_failed (the moderation engine failed) or skipped (the rest of the content was bounced first). More values may be added
+        /// </summary>
+        [JsonPropertyName("reason")]
+        public string? Reason { get; set; }
     }
 
     public class ImageContentParameters
@@ -24106,6 +24132,11 @@ namespace GetStream.Models
         public string Type { get; set; }
         [JsonPropertyName("received_at")]
         public DateTime? ReceivedAt { get; set; }
+        /// <summary>
+        /// Whether each image was actually moderated. Omitted when the policy does not moderate images, and when the images are still being moderated in the background: text and images, video and audio each send their own event, and the event for the images has this list
+        /// </summary>
+        [JsonPropertyName("image_checks")]
+        public List<ImageCheckResponse> ImageChecks { get; set; }
         /// <summary>
         /// Content payload for moderation
         /// </summary>
