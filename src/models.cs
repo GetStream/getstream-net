@@ -34876,6 +34876,11 @@ namespace GetStream.Models
 
     public class SearchResult
     {
+        /// <summary>
+        /// Lowercased, deduplicated terms from the message text that matched the search query. Clients should highlight whole-word occurrences ignoring case, treating punctuation (including `_`, but not apostrophes) as a separator, and use plain substring matching for languages written without spaces (Chinese, Japanese, Thai).
+        /// </summary>
+        [JsonPropertyName("matched_terms")]
+        public List<string> MatchedTerms { get; set; }
         [JsonPropertyName("message")]
         public SearchResultMessage? Message { get; set; }
     }
