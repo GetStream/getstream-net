@@ -101,6 +101,8 @@ namespace GetStream.Models
         public List<BodyguardRule> OcrSeverityRules { get; set; }
         [JsonPropertyName("rules")]
         public List<AWSRekognitionRule> Rules { get; set; }
+        [JsonPropertyName("llm_config")]
+        public LLMConfig? LlmConfig { get; set; }
     }
 
     public class AIVideoConfigRequest
@@ -119,6 +121,8 @@ namespace GetStream.Models
         public AIAudioConfigRequest? AudioConfig { get; set; }
         [JsonPropertyName("keyframe_config")]
         public KeyframeConfigRequest? KeyframeConfig { get; set; }
+        [JsonPropertyName("llm_config")]
+        public LLMConfig? LlmConfig { get; set; }
     }
 
     public class AIVideoConfigResponse
@@ -137,6 +141,8 @@ namespace GetStream.Models
         public AIAudioConfigResponse? AudioConfig { get; set; }
         [JsonPropertyName("keyframe_config")]
         public KeyframeConfigResponse? KeyframeConfig { get; set; }
+        [JsonPropertyName("llm_config")]
+        public LLMConfig? LlmConfig { get; set; }
     }
 
     public class APIError
@@ -2854,7 +2860,7 @@ namespace GetStream.Models
         [JsonPropertyName("status")]
         public string Status { get; set; }
         /// <summary>
-        /// ID of the LLM model that scored the content (e.g. gpt-4o-mini). Omitted when no LLM verdict was used (e.g. Bodyguard-only, or `pending`).
+        /// ID of the LLM model that scored the content (e.g. gpt-6-luna). Omitted when no LLM verdict was used (e.g. Bodyguard-only, or `pending`).
         /// </summary>
         [JsonPropertyName("llm_model")]
         public string? LlmModel { get; set; }
@@ -10329,7 +10335,7 @@ namespace GetStream.Models
         [JsonPropertyName("status")]
         public string Status { get; set; }
         /// <summary>
-        /// ID of the LLM model that produced the verdict (e.g. gpt-4o-mini). Omitted when no LLM ran synchronously (e.g. Bodyguard-only checks or async moderation)
+        /// ID of the LLM model that produced the verdict (e.g. gpt-6-luna). Omitted when no LLM ran synchronously (e.g. Bodyguard-only checks or async moderation)
         /// </summary>
         [JsonPropertyName("llm_model")]
         public string? LlmModel { get; set; }
@@ -21298,7 +21304,7 @@ namespace GetStream.Models
         [JsonPropertyName("dry_run")]
         public bool? DryRun { get; set; }
         /// <summary>
-        /// Optional moderation policy key (max 128 chars). For username moderation, set this to a policy whose key starts with 'username:' (e.g. 'username:default') to opt into the low-latency fast-path: blocklists (customer + Stream-managed defaults) short-circuit the LLM, and the LLM fallback uses gpt-4o-mini (overridable via moderation_settings.llm_username_model) with a 24h Valkey verdict cache. Without a 'username:' prefix the request falls through to the standard Bodyguard Analyze v1 username path.
+        /// Optional moderation policy key (max 128 chars). For username moderation, set this to a policy whose key starts with 'username:' (e.g. 'username:default') to opt into the low-latency fast-path: blocklists (customer + Stream-managed defaults) short-circuit the LLM, and the LLM fallback uses gpt-6-luna (overridable via moderation_settings.llm_username_model) with a 24h Valkey verdict cache. Without a 'username:' prefix the request falls through to the standard Bodyguard Analyze v1 username path.
         /// </summary>
         [JsonPropertyName("policy")]
         public string? Policy { get; set; }
@@ -35429,6 +35435,8 @@ namespace GetStream.Models
         public RetentionPolicyType Policy { get; set; }
         [JsonPropertyName("channel_type")]
         public string? ChannelType { get; set; }
+        [JsonPropertyName("skip_notification")]
+        public bool? SkipNotification { get; set; }
     }
 
     public class SetRetentionPolicyResponse
