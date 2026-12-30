@@ -2976,6 +2976,11 @@ namespace GetStream.Models
 
     public class AppResponseFields
     {
+        /// <summary>
+        /// Whether AI moderation is enabled for the app's organization.
+        /// </summary>
+        [JsonPropertyName("ai_moderation_enabled")]
+        public bool AiModerationEnabled { get; set; }
         [JsonPropertyName("allow_multi_user_devices")]
         public bool AllowMultiUserDevices { get; set; }
         /// <summary>
@@ -39704,6 +39709,11 @@ namespace GetStream.Models
     public class UpdateMessagePartialRequest
     {
         /// <summary>
+        /// If true, forces moderation to run for server-side requests. By default, server-side requests skip moderation. Client-side requests always run moderation regardless of this field.
+        /// </summary>
+        [JsonPropertyName("force_moderation")]
+        public bool? ForceModeration { get; set; }
+        /// <summary>
         /// Skip enriching the URL in the message
         /// </summary>
         [JsonPropertyName("skip_enrich_url")]
@@ -39755,6 +39765,11 @@ namespace GetStream.Models
         /// </summary>
         [JsonPropertyName("message")]
         public MessageRequest Message { get; set; }
+        /// <summary>
+        /// If true, forces moderation to run for server-side requests. By default, server-side requests skip moderation. Client-side requests always run moderation regardless of this field.
+        /// </summary>
+        [JsonPropertyName("force_moderation")]
+        public bool? ForceModeration { get; set; }
         /// <summary>
         /// Skip enrich URL
         /// </summary>
