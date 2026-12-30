@@ -2280,6 +2280,52 @@ namespace GetStream.Models
         public int Reviewed { get; set; }
     }
 
+    public class AgentReviewDayResponse
+    {
+        /// <summary>
+        /// Actions Nora applied
+        /// </summary>
+        [JsonPropertyName("applied")]
+        public int Applied { get; set; }
+        /// <summary>
+        /// UTC review date in YYYY-MM-DD format
+        /// </summary>
+        [JsonPropertyName("date")]
+        public string Date { get; set; }
+        /// <summary>
+        /// Items Nora escalated
+        /// </summary>
+        [JsonPropertyName("escalated")]
+        public int Escalated { get; set; }
+        /// <summary>
+        /// Reviews that failed permanently
+        /// </summary>
+        [JsonPropertyName("failed")]
+        public int Failed { get; set; }
+        /// <summary>
+        /// Queue items found by sampling
+        /// </summary>
+        [JsonPropertyName("possible_false_negatives")]
+        public int PossibleFalseNegatives { get; set; }
+        /// <summary>
+        /// Reviews skipped
+        /// </summary>
+        [JsonPropertyName("skipped")]
+        public int Skipped { get; set; }
+        /// <summary>
+        /// Last successful daily refresh
+        /// </summary>
+        [JsonPropertyName("updated_at")]
+        public DateTime UpdatedAt { get; set; }
+        /// <summary>
+        /// Completed reviews by task on this date
+        /// </summary>
+        [JsonPropertyName("tasks")]
+        public List<AgentReviewTaskStatusResponse> Tasks { get; set; }
+        [JsonPropertyName("review_agreement")]
+        public AgentReviewAgreementResponse ReviewAgreement { get; set; }
+    }
+
     public class AgentReviewJudgmentResponse
     {
         /// <summary>
@@ -2642,7 +2688,7 @@ namespace GetStream.Models
         [JsonPropertyName("missed_harm")]
         public int MissedHarm { get; set; }
         /// <summary>
-        /// Reviews of this task that finished in the last 7 days
+        /// Reviews of this task that finished in the reporting period
         /// </summary>
         [JsonPropertyName("reviewed")]
         public int Reviewed { get; set; }
@@ -18230,6 +18276,16 @@ namespace GetStream.Models
         [JsonPropertyName("last_error")]
         public string? LastError { get; set; }
         /// <summary>
+        /// The current seven-day window is still being populated
+        /// </summary>
+        [JsonPropertyName("stats_pending")]
+        public bool? StatsPending { get; set; }
+        /// <summary>
+        /// Up to 90 UTC days of published task and agreement counts
+        /// </summary>
+        [JsonPropertyName("daily")]
+        public List<AgentReviewDayResponse> Daily { get; set; }
+        /// <summary>
         /// Reviewed per agent_review task, one entry per task type. Absent while the agent reviewer is off
         /// </summary>
         [JsonPropertyName("tasks")]
@@ -33144,6 +33200,11 @@ namespace GetStream.Models
         public KeyframeRuleParameters? KeyframeRuleParams { get; set; }
         [JsonPropertyName("ocr_content_params")]
         public OCRContentParameters? OcrContentParams { get; set; }
+        /// <summary>
+        /// split_message params: how a user's recent short messages in a channel are joined, and the blocklists and LLM labels the joined text is matched against
+        /// </summary>
+        [JsonPropertyName("split_message_params")]
+        public SplitMessageParameters? SplitMessageParams { get; set; }
         [JsonPropertyName("text_content_params")]
         public TextContentParameters? TextContentParams { get; set; }
         [JsonPropertyName("text_rule_params")]
@@ -35859,6 +35920,22 @@ namespace GetStream.Models
         public int? MaxSpeechCaptionMs { get; set; }
         [JsonPropertyName("silence_duration_ms")]
         public int? SilenceDurationMs { get; set; }
+    }
+
+    public class SplitMessageParameters
+    {
+        [JsonPropertyName("action_all_messages")]
+        public bool? ActionAllMessages { get; set; }
+        [JsonPropertyName("max_fragment_length")]
+        public int? MaxFragmentLength { get; set; }
+        [JsonPropertyName("min_messages")]
+        public int? MinMessages { get; set; }
+        [JsonPropertyName("time_window")]
+        public string? TimeWindow { get; set; }
+        [JsonPropertyName("blocklist_match")]
+        public List<string> BlocklistMatch { get; set; }
+        [JsonPropertyName("llm_harm_labels")]
+        public Dictionary<string, string> LlmHarmLabels { get; set; }
     }
 
     public class StartCampaignRequest
