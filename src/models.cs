@@ -7863,6 +7863,8 @@ namespace GetStream.Models
         public string Name { get; set; }
         [JsonPropertyName("polls")]
         public bool Polls { get; set; }
+        [JsonPropertyName("promote_on_last_moderator_leave")]
+        public bool PromoteOnLastModeratorLeave { get; set; }
         [JsonPropertyName("push_notifications")]
         public bool PushNotifications { get; set; }
         [JsonPropertyName("quotes")]
@@ -8057,6 +8059,8 @@ namespace GetStream.Models
         public string Name { get; set; }
         [JsonPropertyName("polls")]
         public bool Polls { get; set; }
+        [JsonPropertyName("promote_on_last_moderator_leave")]
+        public bool PromoteOnLastModeratorLeave { get; set; }
         [JsonPropertyName("push_notifications")]
         public bool PushNotifications { get; set; }
         [JsonPropertyName("quotes")]
@@ -9543,6 +9547,8 @@ namespace GetStream.Models
         public string Name { get; set; }
         [JsonPropertyName("polls")]
         public bool Polls { get; set; }
+        [JsonPropertyName("promote_on_last_moderator_leave")]
+        public bool PromoteOnLastModeratorLeave { get; set; }
         [JsonPropertyName("push_notifications")]
         public bool PushNotifications { get; set; }
         [JsonPropertyName("quotes")]
@@ -11999,6 +12005,11 @@ namespace GetStream.Models
         [JsonPropertyName("polls")]
         public bool? Polls { get; set; }
         /// <summary>
+        /// When the last channel moderator leaves or is removed, makes the longest-standing member a channel moderator
+        /// </summary>
+        [JsonPropertyName("promote_on_last_moderator_leave")]
+        public bool? PromoteOnLastModeratorLeave { get; set; }
+        /// <summary>
         /// Default push notification level for the channel type. One of: all, all_mentions, mentions, direct_mentions, none
         /// </summary>
         [JsonPropertyName("push_level")]
@@ -12149,6 +12160,8 @@ namespace GetStream.Models
         public string Name { get; set; }
         [JsonPropertyName("polls")]
         public bool Polls { get; set; }
+        [JsonPropertyName("promote_on_last_moderator_leave")]
+        public bool PromoteOnLastModeratorLeave { get; set; }
         [JsonPropertyName("push_notifications")]
         public bool PushNotifications { get; set; }
         [JsonPropertyName("quotes")]
@@ -18536,6 +18549,8 @@ namespace GetStream.Models
         public string Name { get; set; }
         [JsonPropertyName("polls")]
         public bool Polls { get; set; }
+        [JsonPropertyName("promote_on_last_moderator_leave")]
+        public bool PromoteOnLastModeratorLeave { get; set; }
         [JsonPropertyName("push_notifications")]
         public bool PushNotifications { get; set; }
         [JsonPropertyName("quotes")]
@@ -38998,6 +39013,8 @@ namespace GetStream.Models
         public string? PartitionTtl { get; set; }
         [JsonPropertyName("polls")]
         public bool? Polls { get; set; }
+        [JsonPropertyName("promote_on_last_moderator_leave")]
+        public bool? PromoteOnLastModeratorLeave { get; set; }
         /// <summary>
         /// Sets the push notification level for a channel type
         /// </summary>
@@ -39103,6 +39120,8 @@ namespace GetStream.Models
         public string Name { get; set; }
         [JsonPropertyName("polls")]
         public bool Polls { get; set; }
+        [JsonPropertyName("promote_on_last_moderator_leave")]
+        public bool PromoteOnLastModeratorLeave { get; set; }
         [JsonPropertyName("push_notifications")]
         public bool PushNotifications { get; set; }
         [JsonPropertyName("quotes")]
