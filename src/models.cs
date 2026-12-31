@@ -12428,7 +12428,7 @@ namespace GetStream.Models
         [JsonPropertyName("activity_processors")]
         public List<ActivityProcessorConfig> ActivityProcessors { get; set; }
         /// <summary>
-        /// Configuration for activity selectors
+        /// Configuration for activity selectors. Logically identical selectors are rejected.
         /// </summary>
         [JsonPropertyName("activity_selectors")]
         public List<ActivitySelectorConfig> ActivitySelectors { get; set; }
@@ -12471,7 +12471,7 @@ namespace GetStream.Models
         [JsonPropertyName("id")]
         public string ID { get; set; }
         /// <summary>
-        /// Configuration for selecting activities
+        /// Configuration for activity selectors. Logically identical selectors are rejected.
         /// </summary>
         [JsonPropertyName("activity_selectors")]
         public List<ActivitySelectorConfig> ActivitySelectors { get; set; }
@@ -15835,7 +15835,7 @@ namespace GetStream.Models
         [JsonPropertyName("activity_processors")]
         public List<ActivityProcessorConfig> ActivityProcessors { get; set; }
         /// <summary>
-        /// Configuration for activity selectors
+        /// Configuration for activity selectors. Logically identical selectors are rejected.
         /// </summary>
         [JsonPropertyName("activity_selectors")]
         public List<ActivitySelectorConfigResponse> ActivitySelectors { get; set; }
@@ -16505,7 +16505,7 @@ namespace GetStream.Models
         [JsonPropertyName("last_used_at")]
         public DateTime? LastUsedAt { get; set; }
         /// <summary>
-        /// Configured activity selectors
+        /// Configuration for activity selectors. Logically identical selectors are rejected.
         /// </summary>
         [JsonPropertyName("activity_selectors")]
         public List<ActivitySelectorConfigResponse> ActivitySelectors { get; set; }
@@ -19311,7 +19311,7 @@ namespace GetStream.Models
         [JsonPropertyName("activity_processors")]
         public List<ActivityProcessorConfig> ActivityProcessors { get; set; }
         /// <summary>
-        /// Configuration for activity selectors
+        /// Configuration for activity selectors. Logically identical selectors are rejected.
         /// </summary>
         [JsonPropertyName("activity_selectors")]
         public List<ActivitySelectorConfig> ActivitySelectors { get; set; }
@@ -19464,7 +19464,7 @@ namespace GetStream.Models
     public class GetOrCreateFeedViewRequest
     {
         /// <summary>
-        /// Configuration for selecting activities
+        /// Configuration for activity selectors. Logically identical selectors are rejected.
         /// </summary>
         [JsonPropertyName("activity_selectors")]
         public List<ActivitySelectorConfig> ActivitySelectors { get; set; }
@@ -39491,7 +39491,7 @@ namespace GetStream.Models
         [JsonPropertyName("activity_processors")]
         public List<ActivityProcessorConfig> ActivityProcessors { get; set; }
         /// <summary>
-        /// Configuration for activity selectors
+        /// Configuration for activity selectors. Logically identical selectors are rejected.
         /// </summary>
         [JsonPropertyName("activity_selectors")]
         public List<ActivitySelectorConfig> ActivitySelectors { get; set; }
@@ -39613,7 +39613,7 @@ namespace GetStream.Models
     public class UpdateFeedViewRequest
     {
         /// <summary>
-        /// Updated configuration for selecting activities
+        /// Configuration for activity selectors. Logically identical selectors are rejected.
         /// </summary>
         [JsonPropertyName("activity_selectors")]
         public List<ActivitySelectorConfig> ActivitySelectors { get; set; }
